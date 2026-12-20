@@ -150,7 +150,9 @@ function scaleDish(recipe: Recipe, meal: MealId, quiz: QuizAnswers, portionScale
         ? " · спокойная порция"
         : quiz.mode === "athlete"
           ? " · порция с запасом белка"
-          : "";
+          : quiz.mode === "gourmet"
+            ? " · блюдо как в ресторане"
+            : "";
   return {
     recipeId: recipe.id,
     name: recipe.name,
@@ -265,6 +267,7 @@ function pickRecipe(
     if (quiz.mode === "student") score += recipe.minutes <= 20 ? 7 : 2;
     if (quiz.mode === "athlete") score += recipe.proteinPerAdult / 4;
     if (quiz.mode === "senior") score += recipe.gentle ? 5 : 0;
+    if (quiz.mode === "gourmet") score += recipe.pleasant ? 5 : 0;
     if (mode === "tasty" && quiz.mode === "family") score += recipe.pleasant ? 8 : 0;
     if (mode === "balance" && quiz.mode === "family") score += recipe.pleasant ? 1.5 : 0;
     if (mode !== "cheap" && quiz.mode !== "economy") score += Math.min(6, cost / 80);
@@ -726,6 +729,7 @@ export function replaceDish(
       const proteinBonus = quiz.mode === "athlete" ? recipe.proteinPerAdult : 0;
       const speedBonus = quiz.mode === "student" && recipe.minutes <= 20 ? 18 : 0;
       const gentleBonus = quiz.mode === "senior" && recipe.gentle ? 16 : 0;
+      const gourmetBonus = quiz.mode === "gourmet" && recipe.pleasant ? 12 : 0;
       const cheapBonus = quiz.mode === "economy" ? Math.max(0, 30 - shopping.total / 80) : 0;
       const varietyBonus = recipe.name === current.name ? -40 : 12;
       return {
@@ -734,7 +738,8 @@ export function replaceDish(
         total: shopping.total,
         score:
           unusedBonus +
-          pleasantBonus -
+          pleasantBonus +
+          gourmetBonus -
           collisionPenalty +
           proteinBonus +
           speedBonus +

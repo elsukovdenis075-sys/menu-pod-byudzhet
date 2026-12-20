@@ -44,6 +44,13 @@ export const MENU_MODES: MenuMode[] = [
     description: "Сытные ультрабюджетные блюда с минимальной ценой порции.",
     startLabel: "Собрать экономное меню",
   },
+  {
+    id: "gourmet",
+    title: "Как в ресторане",
+    short: "Дома, но празднично",
+    description: "Выразительные домашние блюда ресторанного уровня из обычных продуктов.",
+    startLabel: "Собрать меню как в ресторане",
+  },
 ];
 
 export const MODE_MAP = Object.fromEntries(MENU_MODES.map((mode) => [mode.id, mode])) as Record<MenuModeId, MenuMode>;
@@ -140,6 +147,18 @@ export function quizForMode(mode: MenuModeId): QuizAnswers {
       difficulty: "easy",
       budget: 4000,
       healthyAttitude: "стараемся есть проще",
+    };
+  }
+  if (mode === "gourmet") {
+    return {
+      ...base,
+      mode,
+      adults: 2,
+      children: 0,
+      equipment: ["stove", "oven", "blender", "microwave"],
+      difficulty: "medium",
+      budget: 11000,
+      store: "perekrestok",
     };
   }
   return {

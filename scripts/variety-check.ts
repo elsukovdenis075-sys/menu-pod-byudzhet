@@ -38,7 +38,7 @@ for (const recipe of RECIPES) {
   assert(timeHint.test(blob), `${recipe.id}: в шагах нет времени, объёма или температуры`);
 }
 
-const modes: MenuModeId[] = ["family", "student", "athlete", "senior", "economy"];
+const modes: MenuModeId[] = ["family", "student", "athlete", "senior", "economy", "gourmet"];
 const weekReports: Record<string, string[][]> = {};
 
 for (const mode of modes) {
@@ -83,6 +83,12 @@ for (const mode of modes) {
   weekReports[mode] = weeks;
 }
 
+const gourmetRecipes = RECIPES.filter((recipe) => recipe.modes.includes("gourmet"));
+assert(gourmetRecipes.length >= 36, `Для режима «Как в ресторане» нужно минимум 36 блюд, получили ${gourmetRecipes.length}`);
+assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("breakfast")).length >= 12, "Нужно минимум 12 завтраков для режима «Как в ресторане»");
+assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("lunch")).length >= 12, "Нужно минимум 12 обедов для режима «Как в ресторане»");
+assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("dinner")).length >= 12, "Нужно минимум 12 ужинов для режима «Как в ресторане»");
+
 assert(config.stores.length === 16, `Ожидали 16 магазинов, получили ${config.stores.length}`);
 const family = generateMenu(quizForMode("family"), { seed: "store-check", menuId: "store-check" });
 const totals = config.stores.map((store) => repriceMenu({ ...quizForMode("family"), store: store.id }, family).total);
@@ -90,6 +96,12 @@ assert(new Set(totals).size >= 8, "Пересчёт по сетям должен
 const svetofor = repriceMenu({ ...quizForMode("family"), store: "svetofor" }, family);
 const perekrestok = repriceMenu({ ...quizForMode("family"), store: "perekrestok" }, family);
 assert(svetofor.total < perekrestok.total, "Светофор должен быть дешевле Перекрёстка");
+
+const gourmetMenu = generateMenu(quizForMode("gourmet"), { seed: "store-check-gourmet", menuId: "store-check-gourmet" });
+assert(gourmetMenu.days.every((day) => day.dishes.length === 3), "Гурман-меню должно содержать завтрак, обед и ужин");
+const gourmetTotals = config.stores.map((store) => repriceMenu({ ...quizForMode("gourmet"), store: store.id }, gourmetMenu).total);
+assert(gourmetTotals.every((total) => total > 0), "Пересчёт гурман-меню должен работать во всех 16 магазинах");
+assert(new Set(gourmetTotals).size >= 8, "Пересчёт гурман-меню по сетям должен давать разные суммы");
 
 console.log(
   JSON.stringify(
