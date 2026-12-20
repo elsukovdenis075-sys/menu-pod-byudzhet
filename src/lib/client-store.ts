@@ -85,6 +85,7 @@ function readState(): AppState {
 function writeState(state: AppState) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  window.dispatchEvent(new Event("menu-pod-byudzhet-state"));
 }
 
 function currentMenu(state: AppState): GeneratedMenu | null {
@@ -173,7 +174,7 @@ export function generateClientMenu(input: { quiz?: unknown; cheaper?: boolean; r
   if (input.rebuild && !state.session.paid) {
     return { ok: false, error: "Новую неделю можно собрать после оплаты. Первый полный результат уже открыт.", status: 402 };
   }
-  if (!state.session.paid && state.session.freeGenerationsUsed >= 1 && existing && !input.cheaper) {
+  if (!state.session.paid && state.session.freeGenerationsUsed >= 1 && existing && !input.cheaper && !input.quiz) {
     writeState({ ...state, session: { ...state.session, quiz: parsed.quiz } });
     return { ok: true, menu: existing, reused: true };
   }
@@ -227,9 +228,20 @@ export function changeClientStore(store: string): { ok: true; menu: GeneratedMen
   if (!isStoreId(store)) return { ok: false, error: "Выберите магазин из списка." };
   const state = readState();
   const menu = currentMenu(state);
-  if (!state.session.quiz) return { ok: false, error: "Сначала пройдите анкету." };
+  if (!state.session.quiz) return { ok: false, error: "Сначала соберите меню." };
   if (!menu) return { ok: false, error: "Меню ещё не собрано." };
   const quiz = { ...state.session.quiz, store: store as StoreId };
+  const next = repriceMenu(quiz, menu);
+  writeState(saveMenu({ ...state, session: { ...state.session, quiz } }, next));
+  return { ok: true, menu: next };
+}
+
+export function updateClientPantry(pantry: string[]): { ok: true; menu: GeneratedMenu } | { ok: false; error: string } {
+  const state = readState();
+  const menu = currentMenu(state);
+  if (!state.session.quiz) return { ok: false, error: "Сначала соберите меню." };
+  if (!menu) return { ok: false, error: "Меню ещё не собрано." };
+  const quiz = { ...state.session.quiz, pantry };
   const next = repriceMenu(quiz, menu);
   writeState(saveMenu({ ...state, session: { ...state.session, quiz } }, next));
   return { ok: true, menu: next };

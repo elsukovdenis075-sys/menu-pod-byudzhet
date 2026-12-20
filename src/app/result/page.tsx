@@ -2,16 +2,23 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BrandBar } from "@/components/BrandBar";
 import { MenuResult } from "@/components/MenuResult";
 import type { StoreId } from "@/config";
-import { changeClientStore, generateClientMenu, getSessionPayload, replaceClientDish, setClientCheck } from "@/lib/client-store";
+import {
+  changeClientStore,
+  generateClientMenu,
+  getSessionPayload,
+  replaceClientDish,
+  setClientCheck,
+  updateClientPantry,
+} from "@/lib/client-store";
 import type { GeneratedMenu, MealId } from "@/lib/types";
 
 export default function ResultPage() {
   const [menu, setMenu] = useState<GeneratedMenu | null>(null);
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [paid, setPaid] = useState(false);
+  const [pantry, setPantry] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   async function load() {
@@ -19,7 +26,8 @@ export default function ResultPage() {
     setMenu(data.menu);
     setChecks(data.checks || {});
     setPaid(Boolean(data.session?.paid));
-    if (!data.menu) setError("Меню ещё не собрано. Пройдите анкету.");
+    setPantry(data.session?.quiz?.pantry || []);
+    if (!data.menu) setError("Сначала соберите меню на главной.");
   }
 
   useEffect(() => {
@@ -47,28 +55,35 @@ export default function ResultPage() {
     if (data.ok) setMenu(data.menu);
   }
 
+  async function changePantry(next: string[]) {
+    const data = updateClientPantry(next);
+    if (data.ok) {
+      setPantry(next);
+      setMenu(data.menu);
+    }
+  }
+
   return (
-    <main className="phone phone-cta">
-      <BrandBar />
+    <main className="site">
       {error ? <p className="card p-4">{error}</p> : null}
       {menu ? (
-        <>
-          <MenuResult menu={menu} checks={checks} paid={paid} onReplace={replace} onToggle={toggle} onCheaper={cheaper} onStore={changeStore} />
-          <div className="sticky-cta mt-4">
-            {paid ? (
-              <>
-                <Link href="/cabinet" className="btn w-full">Открыть кабинет</Link>
-                <Link href="/bot" className="btn btn-secondary w-full">Открыть в Telegram</Link>
-              </>
-            ) : (
-              <Link href="/checkout" className="btn w-full">Забрать меню и оформить подписку</Link>
-            )}
-          </div>
-        </>
+        <MenuResult
+          menu={menu}
+          checks={checks}
+          paid={paid}
+          pantry={pantry}
+          onReplace={replace}
+          onToggle={toggle}
+          onCheaper={cheaper}
+          onStore={changeStore}
+          onPantry={changePantry}
+        />
       ) : !error ? (
         <p className="muted">Открываем результат…</p>
       ) : (
-        <Link href="/quiz" className="btn mt-4 w-full">К анкете</Link>
+        <Link href="/" className="btn mt-4">
+          На главную
+        </Link>
       )}
     </main>
   );

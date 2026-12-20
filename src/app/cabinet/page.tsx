@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BrandBar } from "@/components/BrandBar";
 import { MenuResult } from "@/components/MenuResult";
 import { config } from "@/config";
 import { formatDateRu, formatRub } from "@/lib/format";
@@ -13,6 +12,7 @@ import {
   getSessionPayload,
   replaceClientDish,
   setClientCheck,
+  updateClientPantry,
   updateClientSubscription,
 } from "@/lib/client-store";
 import type { GeneratedMenu, MealId, PlanId } from "@/lib/types";
@@ -25,6 +25,7 @@ export default function CabinetPage() {
   const [status, setStatus] = useState("none");
   const [nextCharge, setNextCharge] = useState<string | null>(null);
   const [history, setHistory] = useState<{ id: string; createdAt: string; total: number }[]>([]);
+  const [pantry, setPantry] = useState<string[]>([]);
   const [error, setError] = useState("");
 
   async function load() {
@@ -36,7 +37,8 @@ export default function CabinetPage() {
     setStatus(data.session?.subscriptionStatus || "none");
     setNextCharge(data.session?.nextChargeAt || null);
     setHistory(data.history || []);
-    if (!data.session?.paid) setError("Кабинет открывается после оплаты. Результат анкеты можно смотреть сразу.");
+    setPantry(data.session?.quiz?.pantry || []);
+    if (!data.session?.paid) setError("Кабинет открывается после оплаты.");
   }
 
   useEffect(() => {
@@ -59,6 +61,14 @@ export default function CabinetPage() {
     if (data.ok) setMenu(data.menu);
   }
 
+  async function changePantry(next: string[]) {
+    const data = updateClientPantry(next);
+    if (data.ok) {
+      setPantry(next);
+      setMenu(data.menu);
+    }
+  }
+
   async function rebuild() {
     const data = generateClientMenu({ rebuild: true });
     if (data.ok) {
@@ -73,9 +83,8 @@ export default function CabinetPage() {
   }
 
   return (
-    <main className="phone">
-      <BrandBar />
-      <h1 className="serif text-[32px]">Кабинет</h1>
+    <main className="site">
+      <h1 className="serif text-[32px]">Личный кабинет</h1>
       {error ? <p className="mt-3 card p-4">{error}</p> : null}
       {paid ? (
         <>
@@ -83,20 +92,19 @@ export default function CabinetPage() {
             <div className="font-extrabold">Подписка {status === "active" ? "активна" : "отменена"}</div>
             {plan ? <p className="mt-1">{config.plans[plan].title} · {formatRub(config.prices[plan])}</p> : null}
             {nextCharge ? <p className="muted text-sm">Следующее списание: {formatDateRu(nextCharge)}</p> : null}
-            <p className="muted mt-1 text-sm">Обновление меню: {config.menuUpdateLabel}</p>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 grid gap-2 md:grid-cols-3">
               <button type="button" className="btn w-full" onClick={rebuild}>Пересобрать неделю</button>
               {status === "active" ? (
-                <button type="button" className="btn btn-secondary w-full" onClick={() => subscription("cancel")}>Отменить подписку</button>
+                <button type="button" className="btn btn-secondary w-full" onClick={() => subscription("cancel")}>Отменить</button>
               ) : (
                 <button type="button" className="btn btn-secondary w-full" onClick={() => subscription("resume")}>Возобновить</button>
               )}
-              <Link href="/bot" className="btn btn-secondary w-full">Открыть в Telegram</Link>
+              <Link href="/bot" className="btn btn-secondary w-full">Telegram</Link>
             </div>
           </section>
           {history.length > 1 ? (
             <section className="card mt-4 p-4">
-              <div className="font-extrabold">Прошлые меню</div>
+              <div className="font-extrabold">Прошлые планы</div>
               <ul className="mt-2 grid gap-1 text-sm">
                 {history.map((item) => (
                   <li key={item.id}>{formatDateRu(item.createdAt)} · {formatRub(item.total)}</li>
@@ -104,10 +112,23 @@ export default function CabinetPage() {
               </ul>
             </section>
           ) : null}
-          {menu ? <div className="mt-4"><MenuResult menu={menu} checks={checks} paid onReplace={replace} onToggle={toggle} onStore={changeStore} /></div> : null}
+          {menu ? (
+            <div className="mt-4">
+              <MenuResult
+                menu={menu}
+                checks={checks}
+                paid
+                pantry={pantry}
+                onReplace={replace}
+                onToggle={toggle}
+                onStore={changeStore}
+                onPantry={changePantry}
+              />
+            </div>
+          ) : null}
         </>
       ) : (
-        <Link href="/result" className="btn mt-4 w-full">К результату</Link>
+        <Link href="/result" className="btn mt-4">К результату</Link>
       )}
     </main>
   );

@@ -41,15 +41,11 @@ export function ShoppingList({
   return (
     <section className="card p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="serif text-[26px] leading-tight">Список покупок</h2>
-          <p className="muted mt-1 text-sm">По отделам · {store.title}. Домашние запасы уже вычтены, докупаем только недостающее.</p>
-          <p className="muted mt-2 text-xs leading-5">{note}</p>
-        </div>
+        <h2 className="serif text-[24px] leading-tight">Список покупок</h2>
         <div className="money whitespace-nowrap text-right text-lg font-extrabold">{formatRub(menu.total)}</div>
       </div>
       <button type="button" className="btn btn-secondary mb-4 w-full" onClick={share}>
-        {copied ? "Список скопирован" : "Скопировать / отправить близким"}
+        {copied ? "Скопировано" : "Скопировать список"}
       </button>
       <div className="grid gap-4">
         {menu.shopping.map((group) => (
@@ -68,12 +64,12 @@ export function ShoppingList({
                   >
                     <input
                       type="checkbox"
+                      className="h-5 w-5"
                       checked={checked}
                       onChange={(event) => onToggle(item.productId, event.target.checked)}
                     />
                     <span className={`flex-1 ${checked ? "line-through" : ""}`}>
                       {item.name}
-                      {item.pleasant ? <span className="badge ml-2">вкусное</span> : null}
                       <span className="muted block text-sm">{item.displayQty}</span>
                     </span>
                     <span className="money font-bold">{formatRub(item.price)}</span>
