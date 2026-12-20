@@ -1,4 +1,13 @@
+import { quizForMode } from "./modes";
 import type { QuizAnswers } from "./types";
+
+export const EXAMPLE_MENU_QUIZ: QuizAnswers = {
+  ...quizForMode("family"),
+  adults: 2,
+  children: 0,
+  budget: 5000,
+  store: "pyaterochka",
+};
 
 export const DEMO_QUIZ: QuizAnswers = {
   mode: "family",
