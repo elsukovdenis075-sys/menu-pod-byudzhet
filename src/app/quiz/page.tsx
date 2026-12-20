@@ -2,7 +2,6 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BrandBar } from "@/components/BrandBar";
 import { config } from "@/config";
 import { saveClientQuiz } from "@/lib/client-store";
 import { DEMO_QUIZ } from "@/lib/demo";
@@ -52,7 +51,7 @@ function initialQuiz(params: URLSearchParams): QuizAnswers {
 
 export default function QuizPage() {
   return (
-    <Suspense fallback={<main className="phone"><p>Открываем анкету…</p></main>}>
+    <Suspense fallback={<main className="site"><p>Открываем анкету…</p></main>}>
       <QuizInner />
     </Suspense>
   );
@@ -122,8 +121,8 @@ function QuizInner() {
         : "Кто будет есть эту неделю?";
 
   return (
-    <main className="phone">
-      <BrandBar />
+    <main className="site">
+      <div className="mx-auto max-w-3xl">
       <div className="mb-3 flex items-center justify-between text-sm font-bold">
         <span>
           Шаг {step + 1} из {STEPS.length}
@@ -137,8 +136,7 @@ function QuizInner() {
       <section className="card step-enter p-5" key={step}>
         {step === 0 && (
           <>
-            <h1 className="serif text-[30px] leading-tight">Какой режим меню вам ближе?</h1>
-            <p className="muted mt-2">От режима зависят блюда, порции, техника и стартовый бюджет. Потом всё можно поправить.</p>
+            <h1 className="serif text-[30px] leading-tight">Режим</h1>
             <div className="mt-4 grid gap-2">
               {MENU_MODES.map((item) => (
                 <button
@@ -151,7 +149,6 @@ function QuizInner() {
                     <span className="font-extrabold">{item.title}</span>
                     <span className={`text-xs font-bold ${quiz.mode === item.id ? "text-[#f3d7c4]" : "text-[var(--muted)]"}`}>{item.short}</span>
                   </div>
-                  <div className={`mt-1 text-sm ${quiz.mode === item.id ? "text-[#f6efe6]" : "text-[var(--muted)]"}`}>{item.description}</div>
                 </button>
               ))}
             </div>
@@ -161,15 +158,6 @@ function QuizInner() {
         {step === 1 && (
           <>
             <h1 className="serif text-[30px] leading-tight">{peopleTitle}</h1>
-            <p className="muted mt-2">
-              {quiz.mode === "family"
-                ? "Детская порция считается примерно как 0,6 взрослой."
-                : quiz.mode === "senior"
-                  ? "Порции спокойные, без лишнего объёма."
-                  : quiz.mode === "athlete"
-                    ? "Порция чуть больше — с запасом белка."
-                    : "Можно оставить одного человека или добавить тех, кто ест вместе."}
-            </p>
             <Counter label="Взрослые" value={quiz.adults} min={1} onChange={(adults) => update({ adults })} />
             {quiz.mode === "family" || quiz.children > 0 ? (
               <Counter label="Дети" value={quiz.children} min={0} onChange={(children) => update({ children })} />
@@ -287,9 +275,6 @@ function QuizInner() {
         {step === 6 && (
           <>
             <h1 className="serif text-[30px] leading-tight">Считать калории и КБЖУ?</h1>
-            {quiz.mode === "athlete" ? (
-              <p className="muted mt-2">Для спортивного режима КБЖУ показываем всегда. Профиль можно уточнить.</p>
-            ) : null}
             <div className="mt-4 flex gap-2">
               <button type="button" className={`chip ${quiz.countCalories ? "on" : ""}`} onClick={() => update({ countCalories: true, calorieProfile: quiz.calorieProfile ?? { sex: "female", age: 35, height: 165, weight: 65, activity: "medium", goal: "keep" } })}>
                 Да
@@ -375,7 +360,6 @@ function QuizInner() {
         {step === 9 && (
           <>
             <h1 className="serif text-[30px] leading-tight">Что уже есть дома?</h1>
-            <p className="muted mt-2">Эти продукты сначала пойдут в меню и не попадут в покупки, если запаса хватает.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {PANTRY_CHIPS.map((item) => (
                 <button key={item.id} type="button" className={`chip ${quiz.pantry.includes(item.id) ? "on" : ""}`} onClick={() => update({ pantry: toggle(quiz.pantry, item.id) })}>
@@ -400,7 +384,6 @@ function QuizInner() {
         {step === 10 && (
           <>
             <h1 className="serif text-[30px] leading-tight">Расскажите немного о себе</h1>
-            <p className="muted mt-2">Это поможет лучше подобрать меню и не предлагать лишнее. Доход не спрашиваем.</p>
             <label className="mt-4 block text-sm font-bold">Город, если хотите</label>
             <input list="cities" className="mt-1 w-full rounded-2xl border border-[var(--line)] px-3 py-3" value={quiz.city} onChange={(e) => update({ city: e.target.value })} placeholder="Москва" />
             <datalist id="cities">
@@ -447,7 +430,6 @@ function QuizInner() {
         {step === 11 && (
           <>
             <h1 className="serif text-[30px] leading-tight">В каком магазине обычно покупаете?</h1>
-            <p className="muted mt-2">От сети зависит ориентир цен. Потом его можно переключить прямо на результате.</p>
             <div className="mt-4 grid gap-2">
               {config.stores.map((item) => (
                 <button
@@ -462,7 +444,6 @@ function QuizInner() {
                       {item.factor === 1 ? "средние цены" : item.factor < 1 ? "ниже рынка" : "выше рынка"}
                     </span>
                   </div>
-                  <div className={`mt-1 text-sm ${quiz.store === item.id ? "text-[#f6efe6]" : "text-[var(--muted)]"}`}>{item.description}</div>
                 </button>
               ))}
             </div>
@@ -472,13 +453,6 @@ function QuizInner() {
         {step === 12 && (
           <>
             <h1 className="serif text-[30px] leading-tight">Какой бюджет на неделю?</h1>
-            <p className="muted mt-2">
-              {quiz.mode === "student"
-                ? "Для одного человека часто хватает около 2 500 ₽."
-                : quiz.mode === "economy"
-                  ? "Можно поставить ту сумму, которая есть сейчас."
-                  : "Например, 7 000 ₽ на большую семью."}
-            </p>
             <input
               inputMode="numeric"
               className="money mt-4 w-full rounded-2xl border border-[var(--line)] px-3 py-4 text-[28px]"
@@ -501,6 +475,7 @@ function QuizInner() {
             Назад
           </button>
         ) : null}
+      </div>
       </div>
     </main>
   );

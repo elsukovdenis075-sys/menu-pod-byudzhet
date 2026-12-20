@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { handleBotAction } from "@/bot/logic";
-import { BrandBar } from "@/components/BrandBar";
 import { config } from "@/config";
 import { clientBotData } from "@/lib/client-bot";
 import { getClientSession } from "@/lib/client-store";
@@ -40,12 +39,9 @@ function BotInner() {
   }, []);
 
   return (
-    <main className="phone">
-      <BrandBar />
-      <h1 className="serif text-[32px] leading-tight">Моё меню</h1>
-      <p className="muted mt-2 text-sm">
-        Здесь тот же диалог, который придёт в личный чат Telegram после оплаты.
-      </p>
+    <main className="site">
+      <div className="mx-auto max-w-xl">
+      <h1 className="serif text-[32px] leading-tight">Telegram</h1>
       <section className="mt-4 rounded-[28px] bg-[#cfe3b8] p-3">
         <div className="mb-3 text-center text-sm font-bold">{config.brandName}</div>
         <div className="grid gap-2">
@@ -83,13 +79,14 @@ function BotInner() {
           </button>
         ))}
       </div>
+      </div>
     </main>
   );
 }
 
 export default function BotPage() {
   return (
-    <Suspense fallback={<main className="phone">Открываем моё меню…</main>}>
+    <Suspense fallback={<main className="site">Открываем чат…</main>}>
       <BotInner />
     </Suspense>
   );

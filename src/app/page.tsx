@@ -1,89 +1,50 @@
-import Link from "next/link";
-import { BrandBar } from "@/components/BrandBar";
-import { HomeCases } from "@/components/HomeCases";
 import { HomeHero } from "@/components/HomeHero";
 import { HomeTariffs } from "@/components/HomeTariffs";
-import { config, monthlyPrice } from "@/config";
-import { getLandingCaseCards } from "@/lib/cases";
-import { formatRub } from "@/lib/format";
+
+const HOW_IT_WORKS = [
+  {
+    title: "Без стресса «что приготовить»",
+    text: "На каждый день уже есть понятный план.",
+  },
+  {
+    title: "Список точно в бюджет",
+    text: "Покупки собраны под указанную сумму.",
+  },
+  {
+    title: "Обычные продукты",
+    text: "Меню из того, что есть в повседневном магазине.",
+  },
+  {
+    title: "Замена и запасы",
+    text: "Блюдо меняется в 1 клик, домашние продукты вычитаются.",
+  },
+];
 
 export default function HomePage() {
-  const cases = getLandingCaseCards();
-  const quarterMonth = monthlyPrice("quarter");
-
   return (
-    <main className="phone">
-      <BrandBar />
+    <main className="site">
       <HomeHero />
 
-      <section className="mt-5 grid gap-3">
-        <div className="card p-4">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--accent)]">Боли</p>
-          <h2 className="serif mt-2 text-[24px] leading-tight">Знакомо?</h2>
-          <ul className="mt-3 grid gap-2 text-sm leading-5">
-            {config.landing.pains.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--leaf)]">Решение</p>
-          <h2 className="serif mt-2 text-[24px] leading-tight">За 2 минуты — понятная неделя</h2>
-          <ul className="mt-3 grid gap-2 text-sm leading-5">
-            {config.landing.solutions.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--gold)]">Выгода</p>
-          <h2 className="serif mt-2 text-[24px] leading-tight">Подписка окупается с первого похода</h2>
-          <p className="mt-3 text-sm leading-6">
-            Месяц стоит <strong>{formatRub(config.prices.month)}</strong>, квартал —{" "}
-            <strong>{formatRub(quarterMonth)} в месяц</strong> при оплате {formatRub(config.prices.quarter)}. На продуктах и
-            отказе от лишних покупок обычно остаётся{" "}
-            <strong>
-              {formatRub(config.landing.savingsMonthMin)}–{formatRub(config.landing.savingsMonthMax)}
-            </strong>{" "}
-            в месяц.
-          </p>
-        </div>
-      </section>
-
-      <section className="mt-6">
-        <h2 className="serif mb-2 text-[28px]">Живые примеры расчёта</h2>
-        <p className="muted mb-3 text-sm">Цифры собраны тем же генератором, что считает ваше меню.</p>
-        <HomeCases cases={cases} />
-      </section>
-
-      <section className="mt-6">
-        <h2 className="serif mb-2 text-[28px]">Как это ощущается</h2>
-        <p className="muted mb-3 text-sm">{config.reviewsNote}</p>
-        <div className="grid gap-3">
-          {config.reviews.map((item) => (
-            <article key={item.author} className="card p-4">
-              <p className="text-sm leading-6">«{item.text}»</p>
-              <div className="mt-3 text-sm font-extrabold">{item.author}</div>
-              <div className="muted text-xs">{item.role}</div>
+      <section className="mt-14">
+        <h2 className="serif text-[28px]">Как это работает</h2>
+        <div className="how-grid mt-5">
+          {HOW_IT_WORKS.map((item, index) => (
+            <article key={item.title} className="card p-5">
+              <div className="text-sm font-extrabold text-[var(--accent)]">{index + 1}</div>
+              <h3 className="mt-2 text-lg font-extrabold">{item.title}</h3>
+              <p className="muted mt-2 text-sm leading-6">{item.text}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="mt-6">
-        <h2 className="serif mb-3 text-[28px]">Три периода одной подписки</h2>
-        <p className="muted mb-3 text-sm">
-          Квартал выбран заранее: {formatRub(config.prices.quarter)} — меньше 1 000 ₽ за 3 месяца, это{" "}
-          {formatRub(quarterMonth)} в месяц.
-        </p>
-        <HomeTariffs />
+      <section id="tariffs" className="mt-14">
+        <h2 className="serif text-[28px]">Тарифы</h2>
+        <p className="muted mt-2">Окупается с первого похода в магазин</p>
+        <div className="mt-5">
+          <HomeTariffs />
+        </div>
       </section>
-
-      <div className="mt-6">
-        <Link href="/quiz" className="btn w-full">
-          Собрать меню под мой бюджет
-        </Link>
-      </div>
     </main>
   );
 }
