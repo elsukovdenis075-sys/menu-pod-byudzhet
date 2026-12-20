@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ru" className={`${manrope.variable} ${literata.variable} h-full antialiased`}>
+    <html lang="ru" data-scroll-behavior="smooth" className={`${manrope.variable} ${literata.variable} h-full antialiased`}>
       <body className="min-h-full">
         <BrandBar />
         {children}

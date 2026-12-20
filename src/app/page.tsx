@@ -25,7 +25,7 @@ export default function HomePage() {
     <main className="site">
       <HomeHero />
 
-      <section className="mt-14">
+      <section id="how-it-works" className="mt-14">
         <h2 className="serif text-[28px]">Как это работает</h2>
         <div className="how-grid mt-5">
           {HOW_IT_WORKS.map((item, index) => (
@@ -38,7 +38,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="tariffs" className="mt-14">
+      <section id="pricing" className="mt-14">
         <h2 className="serif text-[28px]">Тарифы</h2>
         <p className="muted mt-2">Окупается с первого похода в магазин</p>
         <div className="mt-5">

@@ -1,41 +1,66 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { config } from "@/config";
 import { getSessionPayload } from "@/lib/client-store";
 
-function subscribe(onStoreChange: () => void) {
-  window.addEventListener("menu-pod-byudzhet-state", onStoreChange);
-  window.addEventListener("storage", onStoreChange);
-  return () => {
-    window.removeEventListener("menu-pod-byudzhet-state", onStoreChange);
-    window.removeEventListener("storage", onStoreChange);
-  };
-}
-
-function getNavState() {
-  const data = getSessionPayload();
-  return `${data.menu ? "1" : "0"}${data.session?.paid ? "1" : "0"}`;
-}
-
-function getServerNavState() {
-  return "00";
+function isHomePath(pathname: string) {
+  return pathname === "/" || pathname === "";
 }
 
 export function BrandBar({ href = "/" }: { href?: string }) {
-  const navState = useSyncExternalStore(subscribe, getNavState, getServerNavState);
-  const hasSaved = navState[0] === "1";
-  const paid = navState[1] === "1";
+  const pathname = usePathname();
+  const [hasSaved, setHasSaved] = useState(false);
+  const [paid, setPaid] = useState(false);
+
+  useEffect(() => {
+    function sync() {
+      const data = getSessionPayload();
+      setHasSaved(Boolean(data.menu));
+      setPaid(Boolean(data.session?.paid));
+    }
+
+    sync();
+    window.addEventListener("menu-pod-byudzhet-state", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("menu-pod-byudzhet-state", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  function scrollToSection(id: string) {
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      if (!isHomePath(pathname)) return;
+      const section = document.getElementById(id);
+      if (!section) return;
+      event.preventDefault();
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.history.replaceState(null, "", `${window.location.pathname}#${id}`);
+    };
+  }
 
   return (
     <header className="site-header">
-      <Link href={href} className="serif text-[22px] font-semibold tracking-tight no-underline">
+      <Link href={href} className="site-brand serif font-semibold tracking-tight no-underline">
         {config.brandName}
       </Link>
       <nav className="site-nav" aria-label="Основная навигация">
-        <Link href="/#tariffs">Тарифы</Link>
-        {hasSaved ? <Link href="/result">Сохранённое</Link> : null}
+        <Link href="/#how-it-works" onClick={scrollToSection("how-it-works")}>
+          Как работает
+        </Link>
+        <Link href="/result/?example=1">Пример меню</Link>
+        <Link href="/#pricing" onClick={scrollToSection("pricing")}>
+          Тарифы
+        </Link>
+        <Link href="/bot/">Telegram-бот</Link>
+        {hasSaved ? (
+          <Link href="/result/" className="plan-pill">
+            Мой план
+          </Link>
+        ) : null}
         {paid ? <Link href="/cabinet">Личный кабинет</Link> : null}
       </nav>
     </header>

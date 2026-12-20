@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { MenuResult } from "@/components/MenuResult";
 import type { StoreId } from "@/config";
 import {
@@ -12,28 +13,40 @@ import {
   setClientCheck,
   updateClientPantry,
 } from "@/lib/client-store";
+import { EXAMPLE_MENU_QUIZ } from "@/lib/demo";
 import type { GeneratedMenu, MealId } from "@/lib/types";
 
-export default function ResultPage() {
+function ResultPageInner() {
+  const searchParams = useSearchParams();
+  const wantsExample = searchParams.get("example") === "1";
   const [menu, setMenu] = useState<GeneratedMenu | null>(null);
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [paid, setPaid] = useState(false);
   const [pantry, setPantry] = useState<string[]>([]);
   const [error, setError] = useState("");
 
-  async function load() {
-    const data = getSessionPayload();
+  async function load(openExample: boolean) {
+    let data = getSessionPayload();
+    if (openExample && !data.menu) {
+      const generated = generateClientMenu({ quiz: EXAMPLE_MENU_QUIZ });
+      if (!generated.ok) {
+        setError(generated.error || "Не получилось открыть пример меню.");
+        return;
+      }
+      data = getSessionPayload();
+    }
     setMenu(data.menu);
     setChecks(data.checks || {});
     setPaid(Boolean(data.session?.paid));
     setPantry(data.session?.quiz?.pantry || []);
     if (!data.menu) setError("Сначала соберите меню на главной.");
+    else setError("");
   }
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial session fetch
-    load().catch(() => setError("Не получилось открыть результат."));
-  }, []);
+    load(wantsExample).catch(() => setError("Не получилось открыть результат."));
+  }, [wantsExample]);
 
   async function replace(dayIndex: number, meal: MealId) {
     const data = replaceClientDish(dayIndex, meal);
@@ -98,5 +111,19 @@ export default function ResultPage() {
         </Link>
       )}
     </main>
+  );
+}
+
+export default function ResultPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="site">
+          <p className="muted">Открываем результат…</p>
+        </main>
+      }
+    >
+      <ResultPageInner />
+    </Suspense>
   );
 }

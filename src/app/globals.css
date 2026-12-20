@@ -39,6 +39,10 @@ html, body {
   font-family: var(--font-manrope), "Segoe UI", sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body { margin: 0; }
 
 a { color: inherit; }
@@ -70,11 +74,19 @@ button, input, textarea, select {
   padding: 18px 20px 8px;
 }
 
+.site-brand {
+  flex: 0 0 auto;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px 16px;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
 }
 
 .site-nav a {
@@ -89,6 +101,26 @@ button, input, textarea, select {
 
 .site-nav a:hover {
   color: var(--ink);
+}
+
+.site-nav a.plan-pill {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.site-nav a.plan-pill:hover {
+  border-color: #d9cbb8;
+}
+
+#how-it-works,
+#pricing {
+  scroll-margin-top: 16px;
 }
 
 .site {
@@ -382,15 +414,32 @@ button, input, textarea, select {
   }
 
   .site-header {
-    align-items: center;
-    flex-direction: row;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 14px;
+  }
+
+  .site-brand,
+  .site-header .serif {
+    font-size: 18px;
   }
 
   .site-nav {
-    justify-content: flex-end;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0 12px;
   }
 
-  .site-header .serif {
-    font-size: 18px;
+  .site-nav a {
+    min-height: 36px;
+    font-size: 13px;
+  }
+
+  .site-nav a.plan-pill {
+    min-height: 28px;
+    margin: 4px 0;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
