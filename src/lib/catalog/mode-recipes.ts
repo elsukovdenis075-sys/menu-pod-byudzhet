@@ -1,9 +1,10 @@
 import type { Recipe } from "../types";
 
-type Draft = Omit<Recipe, "modes" | "proteinPerAdult" | "fatPerAdult" | "carbsPerAdult" | "fried" | "gentle"> & {
+type Draft = Omit<Recipe, "modes" | "proteinPerAdult" | "fatPerAdult" | "carbsPerAdult" | "fried" | "gentle" | "baseGroups"> & {
   modes: Recipe["modes"];
   fried?: boolean;
   gentle?: boolean;
+  baseGroups?: string[];
 };
 
 export const MODE_RECIPES: Draft[] = [

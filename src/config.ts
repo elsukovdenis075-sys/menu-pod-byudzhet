@@ -13,9 +13,9 @@ export const config = {
   currency: "RUB",
 
   prices: {
-    month: 390,
-    quarter: 990,
-    year: 2990,
+    month: 349,
+    quarter: 790,
+    year: 1990,
   },
 
   plans: {
@@ -31,8 +31,8 @@ export const config = {
       title: "Квартал",
       periodLabel: "3 месяца",
       months: 3,
-      hint: "Меньше 1 000 ₽ за 3 месяца",
-      badge: "Рекомендуем",
+      hint: "~263 ₽/мес",
+      badge: "Популярный",
       preselected: true,
     },
     year: {
@@ -40,7 +40,7 @@ export const config = {
       title: "Год",
       periodLabel: "12 месяцев",
       months: 12,
-      hint: "Самый выгодный по цене месяца",
+      hint: "~166 ₽/мес",
       badge: "Выгоднее за месяц",
     },
   },
@@ -155,7 +155,69 @@ export const config = {
       factor: 1,
       description: "Средние цены по рынку",
     },
+    {
+      id: "svetofor" as const,
+      title: "Светофор",
+      factor: 0.83,
+      description: "Глубокий дискаунтер",
+    },
+    {
+      id: "yarche" as const,
+      title: "Ярче!",
+      factor: 0.92,
+      description: "Дискаунтер у дома",
+    },
+    {
+      id: "dixy" as const,
+      title: "Дикси",
+      factor: 0.97,
+      description: "Массовая сеть у дома",
+    },
+    {
+      id: "atak" as const,
+      title: "Атак",
+      factor: 0.97,
+      description: "Супермаркет формата Ашан",
+    },
+    {
+      id: "auchan" as const,
+      title: "Ашан",
+      factor: 0.96,
+      description: "Гипермаркет",
+    },
+    {
+      id: "lenta" as const,
+      title: "Лента",
+      factor: 1,
+      description: "Гипермаркет и супермаркет",
+    },
+    {
+      id: "okey" as const,
+      title: "О’КЕЙ",
+      factor: 1.03,
+      description: "Гипермаркет",
+    },
+    {
+      id: "metro" as const,
+      title: "METRO",
+      factor: 0.99,
+      description: "Cash & carry, выгоднее крупной фасовкой",
+    },
+    {
+      id: "spar" as const,
+      title: "SPAR",
+      factor: 1.07,
+      description: "Супермаркет чуть выше среднего",
+    },
+    {
+      id: "magnolia" as const,
+      title: "Магнолия",
+      factor: 1.1,
+      description: "Московский магазин у дома",
+    },
   ],
+
+  quickStoreIds: ["pyaterochka", "magnit", "chizhik", "lenta", "perekrestok", "any"] as const,
 
   childPortionFactor: 0.6,
   targetSavingsMin: 0.1,
@@ -176,6 +238,15 @@ export function isStoreId(value: unknown): value is StoreId {
 
 export function getStore(id?: string | null) {
   return config.stores.find((store) => store.id === id) ?? config.stores.find((store) => store.id === config.defaultStore)!;
+}
+
+export function quickStores() {
+  return config.quickStoreIds.map((id) => getStore(id));
+}
+
+export function extraStores() {
+  const quick = new Set<string>(config.quickStoreIds);
+  return config.stores.filter((store) => !quick.has(store.id));
 }
 
 export function storePriceNote(storeTitle: string): string {

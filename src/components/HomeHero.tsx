@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { config, type StoreId } from "@/config";
+import { StorePicker } from "@/components/StorePicker";
 import { saveClientQuiz } from "@/lib/client-store";
 import { MENU_MODES, quizForMode } from "@/lib/modes";
 import type { MenuModeId } from "@/lib/types";
@@ -120,17 +121,8 @@ export function HomeHero() {
         </div>
 
         <p className="mt-5 text-sm font-extrabold">Магазин</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {config.stores.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`chip ${store === item.id ? "on" : ""}`}
-              onClick={() => setStore(item.id)}
-            >
-              {item.title}
-            </button>
-          ))}
+        <div className="mt-2">
+          <StorePicker value={store} onChange={setStore} />
         </div>
 
         {error ? <p className="mt-4 text-sm font-bold text-[var(--danger)]">{error}</p> : null}

@@ -43,6 +43,7 @@ export const MACROS: Record<string, { protein: number; fat: number; carbs: numbe
   rice: { protein: 7, fat: 1, carbs: 74 },
   millet: { protein: 11.5, fat: 3.3, carbs: 67 },
   semolina: { protein: 10, fat: 1, carbs: 70 },
+  barley: { protein: 9.3, fat: 1.1, carbs: 66 },
   pasta: { protein: 11, fat: 1.3, carbs: 71 },
   flour: { protein: 10, fat: 1.3, carbs: 70 },
   sugar: { protein: 0, fat: 0, carbs: 100 },

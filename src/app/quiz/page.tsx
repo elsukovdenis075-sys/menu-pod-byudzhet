@@ -2,7 +2,7 @@
 
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { config } from "@/config";
+import { StorePicker } from "@/components/StorePicker";
 import { saveClientQuiz } from "@/lib/client-store";
 import { DEMO_QUIZ } from "@/lib/demo";
 import { isMenuMode, MENU_MODES, quizForMode } from "@/lib/modes";
@@ -430,22 +430,8 @@ function QuizInner() {
         {step === 11 && (
           <>
             <h1 className="serif text-[30px] leading-tight">В каком магазине обычно покупаете?</h1>
-            <div className="mt-4 grid gap-2">
-              {config.stores.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`rounded-2xl border px-3 py-3 text-left ${quiz.store === item.id ? "border-[#2b2118] bg-[#2b2118] text-white" : "border-[var(--line)] bg-white"}`}
-                  onClick={() => update({ store: item.id })}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-extrabold">{item.title}</span>
-                    <span className={`text-xs font-bold ${quiz.store === item.id ? "text-[#f3d7c4]" : "text-[var(--muted)]"}`}>
-                      {item.factor === 1 ? "средние цены" : item.factor < 1 ? "ниже рынка" : "выше рынка"}
-                    </span>
-                  </div>
-                </button>
-              ))}
+            <div className="mt-4">
+              <StorePicker value={quiz.store} onChange={(store) => update({ store })} />
             </div>
           </>
         )}

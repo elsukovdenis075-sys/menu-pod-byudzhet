@@ -1,9 +1,13 @@
 import type { MenuModeId, Recipe } from "../types";
 import { getProduct, ingredientGrams } from "./products";
+import { EXTRA_RECIPES } from "./extra-recipes";
 import { MODE_RECIPES } from "./mode-recipes";
+import { groupsForRecipe } from "./recipe-groups";
+import { RECIPE_STEPS } from "./recipe-steps";
 
-type RecipeDraft = Omit<Recipe, "modes" | "proteinPerAdult" | "fatPerAdult" | "carbsPerAdult"> & {
+type RecipeDraft = Omit<Recipe, "modes" | "proteinPerAdult" | "fatPerAdult" | "carbsPerAdult" | "baseGroups"> & {
   modes?: MenuModeId[];
+  baseGroups?: string[];
 };
 
 /** Домашние рецепты. Количества — на одну взрослую порцию. */
@@ -1336,8 +1340,8 @@ const FRIED_IDS = new Set([
 ]);
 
 const MODE_TAGS: Record<string, MenuModeId[]> = {
-  "oats-milk": ["family", "senior", "student"],
-  "buckwheat-milk": ["family", "senior"],
+  "oats-milk": ["family", "senior", "student", "economy"],
+  "buckwheat-milk": ["family", "senior", "economy"],
   "rice-milk": ["family", "senior", "economy"],
   "omelet-tomato": ["family", "student", "athlete"],
   "fried-eggs": ["family", "student"],
@@ -1348,7 +1352,7 @@ const MODE_TAGS: Record<string, MenuModeId[]> = {
   "millet-porridge": ["family", "senior", "economy"],
   "cheese-sandwich": ["family", "student"],
   "yogurt-banana": ["family", "student", "athlete"],
-  "lazy-dumplings": ["family", "senior"],
+  "lazy-dumplings": ["family", "senior", "student", "athlete"],
   "chicken-noodle-soup": ["family", "senior", "athlete"],
   borscht: ["family", "senior"],
   "cabbage-soup": ["family", "senior"],
@@ -1410,18 +1414,21 @@ function recipeMacros(ingredients: Recipe["ingredients"]) {
 function enrich(recipe: RecipeDraft): Recipe {
   const macros = recipeMacros(recipe.ingredients);
   const fried = recipe.fried ?? FRIED_IDS.has(recipe.id);
+  const steps = RECIPE_STEPS[recipe.id] ?? recipe.steps;
   return {
     ...recipe,
+    steps,
     modes: recipe.modes ?? MODE_TAGS[recipe.id] ?? ["family"],
     fried,
     gentle: recipe.gentle ?? !fried,
+    baseGroups: recipe.baseGroups?.length ? recipe.baseGroups : groupsForRecipe(recipe.id, ["other"]),
     proteinPerAdult: Math.round(macros.protein),
     fatPerAdult: Math.round(macros.fat),
     carbsPerAdult: Math.round(macros.carbs),
   };
 }
 
-export const RECIPES: Recipe[] = [...RECIPE_DRAFTS, ...MODE_RECIPES].map(enrich);
+export const RECIPES: Recipe[] = [...RECIPE_DRAFTS, ...MODE_RECIPES, ...EXTRA_RECIPES].map(enrich);
 
 export const RECIPE_MAP = new Map(RECIPES.map((r) => [r.id, r]));
 

@@ -36,6 +36,22 @@ export function resolvePantryIds(pantry: string[], custom: string[]): string[] {
   return [...ids];
 }
 
+export function calendarRotationKey(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const utc = Date.UTC(year, now.getMonth(), now.getDate());
+  const day = new Date(utc).getUTCDay() || 7;
+  const thursday = new Date(utc);
+  thursday.setUTCDate(thursday.getUTCDate() + 4 - day);
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+  const week = Math.ceil(((thursday.getTime() - yearStart) / 86400000 + 1) / 7);
+  return `${year}-m${month}-w${week}`;
+}
+
+export function normalizeDishTitle(name: string): string {
+  return name.toLowerCase().replaceAll("ё", "е").replace(/\s+/g, " ").trim();
+}
+
 export function hashSeed(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i += 1) {

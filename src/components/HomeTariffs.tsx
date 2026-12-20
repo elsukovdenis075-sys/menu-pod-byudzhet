@@ -17,8 +17,12 @@ export function HomeTariffs() {
         const plan = config.plans[item.id];
         return (
           <article key={item.id} className={`plan ${item.id === "quarter" ? "featured" : ""}`}>
-            <div className="text-lg font-extrabold">{plan.title}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-lg font-extrabold">{plan.title}</div>
+              {"badge" in plan && plan.badge ? <span className="badge">{plan.badge}</span> : null}
+            </div>
             <div className="money serif mt-3 text-[30px] leading-none">{item.priceLabel}</div>
+            {item.id !== "month" ? <p className="muted mt-2 text-sm">{plan.hint}</p> : null}
             <Link href="/checkout" className="btn btn-secondary mt-5 w-full">
               Выбрать
             </Link>
