@@ -1,7 +1,7 @@
 import type { StoreId } from "../config";
 
 export type MealId = "breakfast" | "lunch" | "dinner";
-export type MenuModeId = "family" | "student" | "athlete" | "senior" | "economy";
+export type MenuModeId = "family" | "student" | "athlete" | "senior" | "economy" | "gourmet";
 export type EquipmentId =
   | "stove"
   | "oven"

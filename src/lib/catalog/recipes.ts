@@ -1,6 +1,7 @@
 import type { MenuModeId, Recipe } from "../types";
 import { getProduct, ingredientGrams } from "./products";
 import { EXTRA_RECIPES } from "./extra-recipes";
+import { GOURMET_RECIPES } from "./gourmet-recipes";
 import { MODE_RECIPES } from "./mode-recipes";
 import { groupsForRecipe } from "./recipe-groups";
 import { RECIPE_STEPS } from "./recipe-steps";
@@ -1428,7 +1429,7 @@ function enrich(recipe: RecipeDraft): Recipe {
   };
 }
 
-export const RECIPES: Recipe[] = [...RECIPE_DRAFTS, ...MODE_RECIPES, ...EXTRA_RECIPES].map(enrich);
+export const RECIPES: Recipe[] = [...RECIPE_DRAFTS, ...MODE_RECIPES, ...EXTRA_RECIPES, ...GOURMET_RECIPES].map(enrich);
 
 export const RECIPE_MAP = new Map(RECIPES.map((r) => [r.id, r]));
 

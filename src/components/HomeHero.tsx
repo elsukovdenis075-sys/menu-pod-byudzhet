@@ -24,6 +24,7 @@ export function HomeHero() {
     setMode(next);
     setBudget(preset.budget);
     setPeople(preset.adults + preset.children);
+    if (next === "gourmet") setStore(preset.store);
     setError("");
   }
 
@@ -54,7 +55,7 @@ export function HomeHero() {
           Рацион на неделю под ваш бюджет — с точным списком покупок
         </h1>
         <p className="muted mt-4 max-w-[34rem] text-[17px] leading-7">
-          Укажите сумму и магазин: получите простое меню из обычных продуктов и перестанете переплачивать.
+          Укажите сумму и магазин: от максимальной экономии до блюд как в ресторане.
         </p>
         <ul className="mt-6 grid gap-3 text-[16px] leading-6">
           <li>Экономия на продуктах без спонтанных покупок</li>
@@ -71,7 +72,7 @@ export function HomeHero() {
         }}
       >
         <p className="text-sm font-extrabold">Режим</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mode-grid mt-2">
           {MENU_MODES.map((item) => (
             <button
               key={item.id}
