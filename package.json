@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint",
-    "demo:check": "tsx scripts/demo-check.ts"
+    "demo:check": "tsx scripts/demo-check.ts",
+    "variety:check": "tsx scripts/variety-check.ts"
   },
   "dependencies": {
     "grammy": "^1.48.0",

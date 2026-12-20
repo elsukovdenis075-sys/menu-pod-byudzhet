@@ -56,6 +56,7 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   { id: "rice", name: "Рис", unit: "g", price: 109, pack: 800, department: "grocery", aliases: ["рис", "крупы", "крупа"], pantryQty: 800, kcalPer100: 344, allergens: [] },
   { id: "millet", name: "Пшено", unit: "g", price: 69, pack: 700, department: "grocery", aliases: ["пшено", "крупы"], pantryQty: 500, kcalPer100: 342, allergens: [] },
   { id: "semolina", name: "Манка", unit: "g", price: 59, pack: 700, department: "grocery", aliases: ["манка"], pantryQty: 400, kcalPer100: 333, allergens: ["gluten"] },
+  { id: "barley", name: "Перловка", unit: "g", price: 49, pack: 700, department: "grocery", aliases: ["перловка", "перловая крупа", "крупы"], pantryQty: 500, kcalPer100: 320, allergens: ["gluten"] },
   { id: "pasta", name: "Макароны", unit: "g", price: 99, pack: 450, department: "grocery", aliases: ["макароны", "паста", "вермишель"], pantryQty: 450, kcalPer100: 344, allergens: ["gluten"] },
   { id: "flour", name: "Мука пшеничная", unit: "g", price: 54, pack: 1000, department: "grocery", aliases: ["мука"], pantryQty: 1000, kcalPer100: 342, allergens: ["gluten"] },
   { id: "sugar", name: "Сахар", unit: "g", price: 69, pack: 900, department: "grocery", aliases: ["сахар"], pantryQty: 700, kcalPer100: 399, allergens: [] },

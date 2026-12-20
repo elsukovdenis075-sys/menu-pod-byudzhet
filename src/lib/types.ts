@@ -117,6 +117,8 @@ export type Recipe = {
   carbsPerAdult: number;
   ingredients: RecipeIngredient[];
   steps: string[];
+  /** Semantic bases: soup, pasta, cutlets, chicken, buckwheat, porridge, eggs, cottage_cheese, fish, beans, potato… */
+  baseGroups: string[];
 };
 
 export type ScaledIngredient = {
@@ -142,6 +144,7 @@ export type MenuDish = {
   carbs: number;
   ingredients: ScaledIngredient[];
   steps: string[];
+  baseGroups: string[];
 };
 
 export type MenuDay = {

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { config, getStore, type StoreId } from "@/config";
+import { getStore, type StoreId } from "@/config";
+import { StorePicker } from "@/components/StorePicker";
+import { menuPantryOptions } from "@/lib/engine/pantry";
 import { formatRub } from "@/lib/format";
-import { MEAL_TITLES, PANTRY_CHIPS, type GeneratedMenu, type MealId } from "@/lib/types";
+import { MEAL_TITLES, type GeneratedMenu, type MealId } from "@/lib/types";
 import { ShoppingList } from "./ShoppingList";
 
 export function MenuResult({
@@ -15,6 +17,7 @@ export function MenuResult({
   onReplace,
   onToggle,
   onCheaper,
+  onRebuild,
   onStore,
   onPantry,
 }: {
@@ -25,15 +28,20 @@ export function MenuResult({
   onReplace: (dayIndex: number, meal: MealId) => Promise<void>;
   onToggle: (productId: string, checked: boolean) => void;
   onCheaper?: () => Promise<void>;
+  onRebuild?: () => Promise<void>;
   onStore?: (store: StoreId) => Promise<void>;
   onPantry?: (pantry: string[]) => Promise<void>;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [storeBusy, setStoreBusy] = useState(false);
+  const [rebuildBusy, setRebuildBusy] = useState(false);
   const [pantryOpen, setPantryOpen] = useState(false);
+  const [showAllPantry, setShowAllPantry] = useState(false);
   const pantryOn = pantryOpen || pantry.length > 0;
   const store = getStore(menu.store);
+  const pantryOptions = menuPantryOptions(menu);
+  const visiblePantry = showAllPantry ? pantryOptions.all : pantryOptions.top;
 
   async function togglePantryItem(id: string) {
     if (!onPantry) return;
@@ -76,23 +84,18 @@ export function MenuResult({
           {onStore ? (
             <div className="mt-4">
               <p className="text-sm font-extrabold">Магазин</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {config.stores.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`chip ${store.id === item.id ? "on" : ""}`}
-                    disabled={storeBusy}
-                    onClick={async () => {
-                      if (item.id === store.id) return;
-                      setStoreBusy(true);
-                      await onStore(item.id);
-                      setStoreBusy(false);
-                    }}
-                  >
-                    {item.title}
-                  </button>
-                ))}
+              <div className="mt-2">
+                <StorePicker
+                  compact
+                  value={store.id}
+                  disabled={storeBusy}
+                  onChange={async (next) => {
+                    if (next === store.id) return;
+                    setStoreBusy(true);
+                    await onStore(next);
+                    setStoreBusy(false);
+                  }}
+                />
               </div>
             </div>
           ) : (
@@ -108,18 +111,25 @@ export function MenuResult({
                 </button>
               </div>
               {pantryOn ? (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {PANTRY_CHIPS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`chip ${pantry.includes(item.id) ? "on" : ""}`}
-                      onClick={() => togglePantryItem(item.id)}
-                    >
-                      {item.label}
+                <>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {visiblePantry.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`chip ${pantry.includes(item.id) ? "on" : ""}`}
+                        onClick={() => togglePantryItem(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                  {pantryOptions.all.length > pantryOptions.top.length ? (
+                    <button type="button" className="chip mt-2" onClick={() => setShowAllPantry((value) => !value)}>
+                      {showAllPantry ? "Скрыть полный список" : `Показать все продукты из меню (${pantryOptions.all.length})`}
                     </button>
-                  ))}
-                </div>
+                  ) : null}
+                </>
               ) : null}
               {menu.pantrySavings > 0 ? (
                 <p className="mt-2 text-sm font-bold text-[var(--leaf)]">−{formatRub(menu.pantrySavings)} с чека</p>
@@ -128,6 +138,20 @@ export function MenuResult({
           ) : null}
 
           <div className="mt-5 grid gap-2">
+            {onRebuild ? (
+              <button
+                type="button"
+                className="btn btn-secondary w-full"
+                disabled={rebuildBusy}
+                onClick={async () => {
+                  setRebuildBusy(true);
+                  await onRebuild();
+                  setRebuildBusy(false);
+                }}
+              >
+                {rebuildBusy ? "Собираем…" : "Собрать новую неделю"}
+              </button>
+            ) : null}
             {paid ? (
               <Link href="/cabinet" className="btn w-full">
                 Личный кабинет
@@ -190,7 +214,7 @@ export function MenuResult({
                             </li>
                           ))}
                         </ul>
-                        <ol className="mt-3 grid gap-1 pl-4">
+                        <ol className="recipe-steps">
                           {dish.steps.map((step) => (
                             <li key={step}>{step}</li>
                           ))}

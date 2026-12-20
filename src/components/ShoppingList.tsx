@@ -56,7 +56,8 @@ export function ShoppingList({
             </div>
             <div className="grid gap-2">
               {group.items.map((item) => {
-                const checked = Boolean(checks[item.productId]);
+                const atHome = item.fromPantryQty > 0 && item.qty <= 0;
+                const checked = atHome || Boolean(checks[item.productId]);
                 return (
                   <label
                     key={item.productId}
@@ -66,13 +67,14 @@ export function ShoppingList({
                       type="checkbox"
                       className="h-5 w-5"
                       checked={checked}
+                      disabled={atHome}
                       onChange={(event) => onToggle(item.productId, event.target.checked)}
                     />
                     <span className={`flex-1 ${checked ? "line-through" : ""}`}>
                       {item.name}
-                      <span className="muted block text-sm">{item.displayQty}</span>
+                      <span className="muted block text-sm">{atHome ? "уже есть дома" : item.displayQty}</span>
                     </span>
-                    <span className="money font-bold">{formatRub(item.price)}</span>
+                    <span className="money font-bold">{atHome ? `−${formatRub(item.pantrySaved)}` : formatRub(item.price)}</span>
                   </label>
                 );
               })}

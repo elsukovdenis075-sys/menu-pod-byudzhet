@@ -50,6 +50,17 @@ export default function ResultPage() {
     if (data.ok) setMenu(data.menu);
   }
 
+  async function rebuild() {
+    const data = generateClientMenu({ rebuild: true });
+    if (data.ok) {
+      setMenu(data.menu);
+      setChecks({});
+      setError("");
+    } else {
+      setError(data.error);
+    }
+  }
+
   async function changeStore(store: StoreId) {
     const data = changeClientStore(store);
     if (data.ok) setMenu(data.menu);
@@ -75,6 +86,7 @@ export default function ResultPage() {
           onReplace={replace}
           onToggle={toggle}
           onCheaper={cheaper}
+          onRebuild={rebuild}
           onStore={changeStore}
           onPantry={changePantry}
         />

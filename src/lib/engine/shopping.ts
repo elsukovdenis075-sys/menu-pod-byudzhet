@@ -57,8 +57,7 @@ export function buildShopping(days: MenuDay[], pantryIds: string[], storeId?: st
 
   for (const [productId, needed] of needs) {
     const product = getProduct(productId);
-    const pantryQty = pantry.has(productId) ? product.pantryQty : 0;
-    const fromPantryQty = Math.min(needed, pantryQty);
+    const fromPantryQty = pantry.has(productId) ? needed : 0;
     const remaining = Math.max(0, needed - fromPantryQty);
     const buyQty = roundPurchase(productId, remaining);
     const price = unitPrice(productId, buyQty, factor);
@@ -69,7 +68,7 @@ export function buildShopping(days: MenuDay[], pantryIds: string[], storeId?: st
       pantrySavings += saved;
     }
 
-    if (buyQty <= 0) continue;
+    if (buyQty <= 0 && fromPantryQty <= 0) continue;
 
     total += price;
     flat.push({
@@ -77,7 +76,7 @@ export function buildShopping(days: MenuDay[], pantryIds: string[], storeId?: st
       name: product.name,
       qty: buyQty,
       unit: product.unit,
-      displayQty: formatQty(buyQty, product.unit),
+      displayQty: buyQty > 0 ? formatQty(buyQty, product.unit) : formatQty(needed, product.unit),
       price: Math.round(price),
       department: product.department,
       pleasant: product.pleasant,
@@ -93,7 +92,7 @@ export function buildShopping(days: MenuDay[], pantryIds: string[], storeId?: st
     .map((department) => {
       const items = flat
         .filter((item) => item.department === department)
-        .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+        .sort((a, b) => Number(a.qty <= 0) - Number(b.qty <= 0) || a.name.localeCompare(b.name, "ru"));
       return {
         department,
         title: DEPARTMENT_TITLES[department],

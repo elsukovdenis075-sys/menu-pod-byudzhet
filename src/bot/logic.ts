@@ -177,7 +177,8 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
 
   if (action === "rebuild" || action === "update") {
     if (!session.quiz) return { text: "Анкета не найдена. Пройдите её на сайте.", buttons: [{ label: "Анкета", action: "open_quiz" }] };
-    const next = generateMenu(session.quiz, { seed: `${session.id}:${Date.now()}` });
+    const recentIds = (data?.getMenuHistory() ?? []).slice(0, 3).flatMap((item) => item.days.flatMap((day) => day.dishes.map((dish) => dish.recipeId)));
+    const next = generateMenu(session.quiz, { seed: `${session.id}:${Date.now()}`, recentIds, weekOffset: (data?.getMenuHistory() ?? []).length });
     data?.saveMenu(next);
     data?.markGenerated();
     return {

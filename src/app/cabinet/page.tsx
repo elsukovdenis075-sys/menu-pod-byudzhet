@@ -121,6 +121,7 @@ export default function CabinetPage() {
                 pantry={pantry}
                 onReplace={replace}
                 onToggle={toggle}
+                onRebuild={rebuild}
                 onStore={changeStore}
                 onPantry={changePantry}
               />

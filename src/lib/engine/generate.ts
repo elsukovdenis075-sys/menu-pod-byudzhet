@@ -16,7 +16,24 @@ import {
   type Recipe,
 } from "../types";
 import { buildShopping, estimateRecipeCost } from "./shopping";
-import { expandNeedles, hashSeed, mulberry32, recipeBlockedByExclusions, resolvePantryIds } from "./text";
+import {
+  calendarRotationKey,
+  expandNeedles,
+  hashSeed,
+  mulberry32,
+  normalizeDishTitle,
+  recipeBlockedByExclusions,
+  resolvePantryIds,
+} from "./text";
+
+export type GenerateOptions = {
+  cheaper?: boolean;
+  seed?: string;
+  menuId?: string;
+  recentIds?: string[];
+  weekOffset?: number;
+  now?: Date;
+};
 
 const MEALS: MealId[] = ["breakfast", "lunch", "dinner"];
 
@@ -149,7 +166,82 @@ function scaleDish(recipe: Recipe, meal: MealId, quiz: QuizAnswers, portionScale
     carbs: Math.round(recipe.carbsPerAdult * portions),
     ingredients,
     steps: recipe.steps,
+    baseGroups: recipe.baseGroups ?? [],
   };
+}
+
+function recipeTitle(recipe: Recipe): string {
+  return normalizeDishTitle(recipe.name);
+}
+
+function groupsOf(recipe: Recipe): string[] {
+  return recipe.baseGroups?.length ? recipe.baseGroups : ["other"];
+}
+
+function sharesGroup(recipe: Recipe, others: Recipe[]): boolean {
+  const mine = new Set(groupsOf(recipe));
+  return others.some((item) => groupsOf(item).some((group) => mine.has(group)));
+}
+
+function usedIdsAndTitles(days: MenuDay[], except?: { dayIndex: number; meal: MealId }) {
+  const ids = new Set<string>();
+  const titles = new Set<string>();
+  for (const day of days) {
+    for (const dish of day.dishes) {
+      if (except && day.dayIndex === except.dayIndex && dish.meal === except.meal) continue;
+      ids.add(dish.recipeId);
+      titles.add(normalizeDishTitle(dish.name));
+    }
+  }
+  return { ids, titles };
+}
+
+function dayRecipes(day: MenuDay, exceptMeal?: MealId): Recipe[] {
+  return day.dishes.filter((dish) => dish.meal !== exceptMeal).map((dish) => getRecipe(dish.recipeId));
+}
+
+function replacementAllowed(menu: MenuDay[], dayIndex: number, meal: MealId, recipe: Recipe, allowCollision = false): boolean {
+  const { ids, titles } = usedIdsAndTitles(menu, { dayIndex, meal });
+  if (ids.has(recipe.id) || titles.has(recipeTitle(recipe))) return false;
+  const day = menu.find((item) => item.dayIndex === dayIndex);
+  if (!day) return false;
+  if (!allowCollision && sharesGroup(recipe, dayRecipes(day, meal))) return false;
+  return true;
+}
+
+function candidatePool(
+  quiz: QuizAnswers,
+  meal: MealId,
+  usedIds: Set<string>,
+  usedTitles: Set<string>,
+  dayOthers: Recipe[],
+  recentIds: Set<string>,
+  allowRecent: boolean,
+  allowCollision: boolean,
+): Recipe[] {
+  return eligibleRecipes(quiz, meal).filter((recipe) => {
+    if (usedIds.has(recipe.id) || usedTitles.has(recipeTitle(recipe))) return false;
+    if (!allowRecent && recentIds.has(recipe.id)) return false;
+    if (!allowCollision && sharesGroup(recipe, dayOthers)) return false;
+    return true;
+  });
+}
+
+function pickFromPools(
+  pools: Recipe[][],
+  used: Map<string, number>,
+  pantryIds: Set<string>,
+  portions: number,
+  rand: () => number,
+  mode: "balance" | "cheap" | "tasty",
+  calorieBias: number | null,
+  quiz: QuizAnswers,
+): Recipe | null {
+  for (const pool of pools) {
+    const recipe = pickRecipe(pool, used, pantryIds, portions, rand, mode, calorieBias, quiz);
+    if (recipe) return recipe;
+  }
+  return null;
 }
 
 function pickRecipe(
@@ -222,29 +314,39 @@ function assembleDays(
   quiz: QuizAnswers,
   rand: () => number,
   mode: "balance" | "cheap" | "tasty",
+  recentIds: Set<string>,
 ): MenuDay[] {
   const days = cookingDayIndexes(quiz);
   const meals = cookedMeals(quiz);
   const pantryIds = new Set(resolvePantryIds(quiz.pantry, quiz.pantryCustom));
   const portions = familyPortions(quiz);
   const used = new Map<string, number>();
+  const usedTitles = new Set<string>();
   const kcal = calorieTarget(quiz);
   const result: MenuDay[] = [];
+  const dayOrder = [...days].sort(() => rand() - 0.5);
 
-  for (const dayIndex of days) {
+  for (const dayIndex of dayOrder) {
     const dishes: MenuDish[] = [];
-    for (const meal of meals) {
-      const dayUsed = new Set(dishes.map((dish) => dish.recipeId));
-      const mealPool = eligibleRecipes(quiz, meal);
-      const pool = mealPool.filter((recipe) => !dayUsed.has(recipe.id));
-      const recipe = pickRecipe(pool.length ? pool : mealPool, used, pantryIds, portions, rand, mode, kcal, quiz);
+    const mealOrder = [...meals].sort(() => rand() - 0.5);
+    for (const meal of mealOrder) {
+      const usedIds = new Set(used.keys());
+      const dayOthers = dishes.map((dish) => getRecipe(dish.recipeId));
+      const pools = [
+        candidatePool(quiz, meal, usedIds, usedTitles, dayOthers, recentIds, false, false),
+        candidatePool(quiz, meal, usedIds, usedTitles, dayOthers, recentIds, true, false),
+        candidatePool(quiz, meal, usedIds, usedTitles, dayOthers, recentIds, true, true),
+      ];
+      const recipe = pickFromPools(pools, used, pantryIds, portions, rand, mode, kcal, quiz);
       if (!recipe) continue;
       used.set(recipe.id, (used.get(recipe.id) ?? 0) + 1);
+      usedTitles.add(recipeTitle(recipe));
       dishes.push(scaleDish(recipe, meal, quiz));
     }
+    dishes.sort((a, b) => meals.indexOf(a.meal) - meals.indexOf(b.meal));
     result.push({ dayIndex, dayName: DAY_NAMES[dayIndex], dishes });
   }
-  return result;
+  return result.sort((a, b) => a.dayIndex - b.dayIndex);
 }
 
 function replaceDishInDays(
@@ -310,11 +412,10 @@ function optimize(
     let best: { day: number; meal: MealId; recipe: Recipe; total: number; repeats: number } | null = null;
     for (const day of current) {
       for (const dish of day.dishes) {
-          const dayUsed = new Set(day.dishes.filter((item) => item.meal !== dish.meal).map((item) => item.recipeId));
-          const pool = eligibleRecipes(quiz, dish.meal).filter((recipe) => recipe.id !== dish.recipeId && !dayUsed.has(recipe.id));
+          const pool = eligibleRecipes(quiz, dish.meal).filter((recipe) => recipe.id !== dish.recipeId && replacementAllowed(current, day.dayIndex, dish.meal, recipe));
         for (const recipe of pool) {
           const repeats = repeatCount(current, recipe.id);
-          if (repeats >= 2) continue;
+          if (repeats >= 1) continue;
           const next = replaceDishInDays(current, day.dayIndex, dish.meal, recipe, quiz);
           const nextTotal = costOf(next);
           if (nextTotal < total && (!best || nextTotal < best.total || (nextTotal === best.total && repeats < best.repeats))) {
@@ -339,6 +440,7 @@ function optimize(
           for (const dish of day.dishes) {
             if (!recipe.meals.includes(dish.meal) || dish.recipeId === recipe.id) continue;
             if (current.some((item) => item.dishes.some((entry) => entry.recipeId === recipe.id))) continue;
+            if (!replacementAllowed(current, day.dayIndex, dish.meal, recipe)) continue;
             const next = replaceDishInDays(current, day.dayIndex, dish.meal, recipe, quiz);
             const nextTotal = costOf(next);
             const cap = recipe.id === "salmon-veg" ? quiz.budget * 0.97 : quiz.budget * 0.92;
@@ -358,9 +460,9 @@ function optimize(
         for (const day of current) {
           for (const dish of day.dishes) {
             if (dish.pleasant) continue;
-            const pool = eligibleRecipes(quiz, dish.meal).filter((recipe) => recipe.id !== dish.recipeId && !recipe.pleasant);
+            const pool = eligibleRecipes(quiz, dish.meal).filter((recipe) => recipe.id !== dish.recipeId && !recipe.pleasant && replacementAllowed(current, day.dayIndex, dish.meal, recipe));
             for (const recipe of pool) {
-              if (repeatCount(current, recipe.id) >= 2) continue;
+              if (repeatCount(current, recipe.id) >= 1) continue;
               const next = replaceDishInDays(current, day.dayIndex, dish.meal, recipe, quiz);
               const nextTotal = costOf(next);
               if (nextTotal < totalNow && (!best || nextTotal < best.total)) {
@@ -378,7 +480,7 @@ function optimize(
       for (const day of current) {
         for (const dish of day.dishes) {
           const pool = eligibleRecipes(quiz, dish.meal)
-            .filter((recipe) => recipe.id !== dish.recipeId)
+            .filter((recipe) => recipe.id !== dish.recipeId && replacementAllowed(current, day.dayIndex, dish.meal, recipe))
             .sort(
               (a, b) =>
                 estimateRecipeCost(b.ingredients, portions, quiz.store) +
@@ -403,12 +505,11 @@ function optimize(
       for (const day of current) {
         for (const dish of day.dishes) {
           const currentProtein = getRecipe(dish.recipeId).proteinPerAdult;
-          const dayUsed = new Set(day.dishes.filter((item) => item.meal !== dish.meal).map((item) => item.recipeId));
           const pool = eligibleRecipes(quiz, dish.meal).filter(
-            (recipe) => recipe.id !== dish.recipeId && recipe.proteinPerAdult > currentProtein && !dayUsed.has(recipe.id),
+            (recipe) => recipe.id !== dish.recipeId && recipe.proteinPerAdult > currentProtein && replacementAllowed(current, day.dayIndex, dish.meal, recipe),
           );
           for (const recipe of pool) {
-            if (repeatCount(current, recipe.id) >= 2) continue;
+            if (repeatCount(current, recipe.id) >= 1) continue;
             const next = replaceDishInDays(current, day.dayIndex, dish.meal, recipe, quiz);
             const nextTotal = costOf(next);
             if (nextTotal > quiz.budget) continue;
@@ -454,9 +555,26 @@ export function validateMenu(quiz: QuizAnswers, menu: GeneratedMenu): string[] {
   for (const item of menu.shoppingFlat) {
     if (pantryIds.includes(item.productId)) {
       const product = getProduct(item.productId);
-      if (item.qty <= 0) notes.push(`Пустая покупка: ${item.name}`);
+      if (item.qty <= 0 && item.fromPantryQty <= 0) notes.push(`Пустая покупка: ${item.name}`);
       if (product.pantryQty > 0 && item.fromPantryQty <= 0) {
         notes.push(`Домашний запас не учтён: ${item.name}`);
+      }
+    }
+  }
+
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  for (const day of menu.days) {
+    const groups = new Set<string>();
+    for (const dish of day.dishes) {
+      if (seenIds.has(dish.recipeId)) notes.push(`Повтор блюда: ${dish.name}`);
+      const title = normalizeDishTitle(dish.name);
+      if (seenTitles.has(title)) notes.push(`Повтор названия: ${dish.name}`);
+      seenIds.add(dish.recipeId);
+      seenTitles.add(title);
+      for (const group of dish.baseGroups ?? getRecipe(dish.recipeId).baseGroups) {
+        if (groups.has(group)) notes.push(`Одинаковая основа в один день: ${dish.name}`);
+        groups.add(group);
       }
     }
   }
@@ -540,16 +658,17 @@ function normalizeQuiz(quiz: QuizAnswers): QuizAnswers {
   };
 }
 
-export function generateMenu(input: QuizAnswers, options?: { cheaper?: boolean; seed?: string; menuId?: string }): GeneratedMenu {
+export function generateMenu(input: QuizAnswers, options?: GenerateOptions): GeneratedMenu {
   const quiz = normalizeQuiz(input);
   const cheaper = Boolean(options?.cheaper) || quiz.mode === "economy";
-  const seedBase = options?.seed ?? JSON.stringify(quiz);
+  const recentIds = new Set(options?.recentIds ?? []);
+  const seedBase = `${options?.seed ?? JSON.stringify(quiz)}:${calendarRotationKey(options?.now)}:off${options?.weekOffset ?? 0}`;
   let best: GeneratedMenu | null = null;
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const rand = mulberry32(hashSeed(`${seedBase}:${attempt}:${cheaper ? "cheap" : "base"}`));
     const mode = cheaper ? "cheap" : attempt === 2 ? "tasty" : "balance";
-    let days = assembleDays(quiz, rand, mode);
+    let days = assembleDays(quiz, rand, mode, recentIds);
     days = optimize(quiz, days, resolvePantryIds(quiz.pantry, quiz.pantryCustom), cheaper);
     const boosted = boostAthletePortions(quiz, days);
     days = boosted.days;
@@ -582,7 +701,13 @@ export function replaceDish(
   const current = day?.dishes.find((dish) => dish.meal === meal);
   if (!day || !current) throw new Error("Блюдо не найдено");
 
-  const pool = eligibleRecipes(quiz, meal).filter((recipe) => recipe.id !== current.recipeId);
+  const uniquePool = eligibleRecipes(quiz, meal).filter(
+    (recipe) => recipe.id !== current.recipeId && replacementAllowed(menu.days, dayIndex, meal, recipe, false),
+  );
+  const fallbackPool = eligibleRecipes(quiz, meal).filter(
+    (recipe) => recipe.id !== current.recipeId && replacementAllowed(menu.days, dayIndex, meal, recipe, true),
+  );
+  const pool = uniquePool.length ? uniquePool : fallbackPool;
   if (!pool.length) throw new Error("Нет подходящей замены под ваши ограничения");
 
   const pantryIds = resolvePantryIds(quiz.pantry, quiz.pantryCustom);
@@ -594,7 +719,8 @@ export function replaceDish(
       const nextDays = replaceDishInDays(menu.days, dayIndex, meal, recipe, quiz, portionScale);
       const shopping = buildShopping(nextDays, pantryIds, quiz.store);
       const repeats = repeatCount(recipe.id);
-      const unusedBonus = repeats === 0 ? 90 : repeats === 1 ? 25 : 0;
+      const unusedBonus = repeats === 0 ? 90 : repeats === 1 ? 25 : -80;
+      const collisionPenalty = sharesGroup(recipe, dayRecipes(day, meal)) ? 70 : 0;
       const budgetPenalty = shopping.total > quiz.budget ? 200 : 0;
       const pleasantBonus = recipe.pleasant && quiz.mode === "family" && shopping.total <= quiz.budget ? 25 : 0;
       const proteinBonus = quiz.mode === "athlete" ? recipe.proteinPerAdult : 0;
@@ -608,7 +734,8 @@ export function replaceDish(
         total: shopping.total,
         score:
           unusedBonus +
-          pleasantBonus +
+          pleasantBonus -
+          collisionPenalty +
           proteinBonus +
           speedBonus +
           gentleBonus +

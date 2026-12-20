@@ -2,6 +2,8 @@ import { config, isStoreId, type PlanId, type StoreId } from "@/config";
 import { generateLandingCase, isLandingCaseId } from "@/lib/cases";
 import { DEMO_QUIZ } from "@/lib/demo";
 import { generateMenu, replaceDish, repriceMenu } from "@/lib/engine/generate";
+import { matchingPantry } from "@/lib/engine/pantry";
+import { menuDishIds, readWeekHistory, recentDishIds, rememberGeneratedWeek } from "@/lib/week-history";
 import { addMonths, isEmail } from "@/lib/format";
 import { validateQuiz } from "@/lib/quiz";
 import type { GeneratedMenu, MealId, QuizAnswers, SessionRecord } from "@/lib/types";
@@ -180,10 +182,16 @@ export function generateClientMenu(input: { quiz?: unknown; cheaper?: boolean; r
   }
 
   const demoSeed = JSON.stringify(parsed.quiz) === JSON.stringify(DEMO_QUIZ) ? "demo-acceptance-v1" : null;
+  const history = readWeekHistory();
+  const bumpOffset = Boolean(input.rebuild || input.cheaper || existing);
+  const weekOffset = bumpOffset ? history.weekOffset + 1 : history.weekOffset;
   const menu = generateMenu(parsed.quiz, {
     cheaper: Boolean(input.cheaper),
-    seed: demoSeed ?? `${state.session.id}:${Date.now()}`,
+    seed: demoSeed ?? `${state.session.id}:${calendarSafeNow()}`,
+    recentIds: recentDishIds(history),
+    weekOffset,
   });
+  rememberGeneratedWeek(menuDishIds(menu.days), bumpOffset);
   writeState(
     saveMenu(
       {
@@ -201,14 +209,21 @@ export function generateClientMenu(input: { quiz?: unknown; cheaper?: boolean; r
   return { ok: true, menu };
 }
 
+function calendarSafeNow() {
+  return Date.now();
+}
+
 export function replaceClientDish(dayIndex: number, meal: MealId): { ok: true; menu: GeneratedMenu } | { ok: false; error: string } {
   const state = readState();
   const menu = currentMenu(state);
   if (!state.session.quiz) return { ok: false, error: "Сначала пройдите анкету." };
   if (!menu) return { ok: false, error: "Меню ещё не собрано." };
   try {
-    const next = replaceDish(state.session.quiz, menu, dayIndex, meal);
-    writeState(saveMenu(state, next));
+    const swapped = replaceDish(state.session.quiz, menu, dayIndex, meal);
+    const pantry = matchingPantry(state.session.quiz.pantry, swapped);
+    const quiz = { ...state.session.quiz, pantry };
+    const next = repriceMenu(quiz, swapped);
+    writeState(saveMenu({ ...state, session: { ...state.session, quiz } }, next));
     return { ok: true, menu: next };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Не получилось заменить блюдо." };
@@ -230,7 +245,8 @@ export function changeClientStore(store: string): { ok: true; menu: GeneratedMen
   const menu = currentMenu(state);
   if (!state.session.quiz) return { ok: false, error: "Сначала соберите меню." };
   if (!menu) return { ok: false, error: "Меню ещё не собрано." };
-  const quiz = { ...state.session.quiz, store: store as StoreId };
+  const pantry = matchingPantry(state.session.quiz.pantry, menu);
+  const quiz = { ...state.session.quiz, store: store as StoreId, pantry };
   const next = repriceMenu(quiz, menu);
   writeState(saveMenu({ ...state, session: { ...state.session, quiz } }, next));
   return { ok: true, menu: next };
@@ -241,7 +257,7 @@ export function updateClientPantry(pantry: string[]): { ok: true; menu: Generate
   const menu = currentMenu(state);
   if (!state.session.quiz) return { ok: false, error: "Сначала соберите меню." };
   if (!menu) return { ok: false, error: "Меню ещё не собрано." };
-  const quiz = { ...state.session.quiz, pantry };
+  const quiz = { ...state.session.quiz, pantry: matchingPantry(pantry, menu) };
   const next = repriceMenu(quiz, menu);
   writeState(saveMenu({ ...state, session: { ...state.session, quiz } }, next));
   return { ok: true, menu: next };

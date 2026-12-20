@@ -30,8 +30,12 @@ export function Plans({
             className={`plan text-left ${id === "quarter" ? "featured" : ""} ${selected ? "ring-2 ring-[var(--accent)]" : ""}`}
             onClick={() => onChange(id)}
           >
-            <div className="text-lg font-extrabold">{plan.title}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-lg font-extrabold">{plan.title}</div>
+              {"badge" in plan && plan.badge ? <span className="badge">{plan.badge}</span> : null}
+            </div>
             <div className="money serif mt-3 text-[28px] leading-none">{PRICE_LABEL[id]}</div>
+            {id !== "month" ? <p className="muted mt-2 text-sm">{plan.hint}</p> : null}
           </button>
         );
       })}
