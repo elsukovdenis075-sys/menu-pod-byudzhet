@@ -2,9 +2,21 @@
 
 import { useMemo, useState } from "react";
 import { config, getStore, storePriceNote } from "@/config";
+import { DeliveryCascade } from "@/components/DeliveryCascade";
+import { savingsSnapshot } from "@/components/SavingsBanner";
 import { shoppingMessage } from "@/lib/engine/shopping";
-import { formatRub } from "@/lib/format";
+import { formatPercent, formatRub } from "@/lib/format";
 import type { GeneratedMenu } from "@/lib/types";
+
+const AISLE_ICON: Record<string, string> = {
+  vegetables: "🥬",
+  dairy: "🥛",
+  meat: "🥩",
+  grocery: "🌾",
+  bread: "🍞",
+  frozen: "❄️",
+  other: "🧺",
+};
 
 export function ShoppingList({
   menu,
@@ -18,6 +30,7 @@ export function ShoppingList({
   const [copied, setCopied] = useState(false);
   const store = getStore(menu.store);
   const note = menu.priceNote || storePriceNote(store.title);
+  const savings = savingsSnapshot(menu);
   const text = useMemo(
     () => shoppingMessage(config.brandName, menu.budget, menu.total, menu.shopping, store.title, note),
     [menu, note, store.title],
@@ -39,49 +52,67 @@ export function ShoppingList({
   }
 
   return (
-    <section className="card p-4">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <h2 className="serif text-[24px] leading-tight">Список покупок</h2>
-        <div className="money whitespace-nowrap text-right text-lg font-extrabold">{formatRub(menu.total)}</div>
-      </div>
-      <button type="button" className="btn btn-secondary mb-4 w-full" onClick={share}>
+    <>
+      <section className="savings-summary card">
+        <p className="savings-banner-kicker">Список покупок</p>
+        <div className="savings-summary-grid">
+          <div>
+            <span>Бюджет</span>
+            <strong className="money">{formatRub(menu.budget)}</strong>
+          </div>
+          <div>
+            <span>Корзина</span>
+            <strong className="money">{formatRub(menu.total)}</strong>
+          </div>
+          <div className="savings-amber">
+            <span>Экономия</span>
+            <strong className="money">
+              {formatRub(savings.totalSaved)} · {formatPercent(savings.percent)}
+            </strong>
+          </div>
+        </div>
+        {savings.pantrySave > 0 ? <p className="savings-summary-pantry">Уже есть дома: −{formatRub(savings.pantrySave)}</p> : null}
+      </section>
+
+      <button type="button" className="btn btn-secondary mt-3 w-full" onClick={share}>
         {copied ? "Скопировано" : "Скопировать список"}
       </button>
-      <div className="grid gap-4">
+
+      <div className="aisle-stack mt-3">
         {menu.shopping.map((group) => (
-          <div key={group.department}>
-            <div className="mb-2 flex items-center justify-between text-sm font-extrabold">
-              <span>{group.title}</span>
-              <span className="money">{formatRub(group.sum)}</span>
+          <section key={group.department} className="card aisle-card">
+            <div className="aisle-head">
+              <span>
+                <i aria-hidden="true">{AISLE_ICON[group.department] ?? "🧺"}</i>
+                {group.title}
+              </span>
+              <strong className="money">{formatRub(group.sum)}</strong>
             </div>
-            <div className="grid gap-2">
+            <div className="aisle-items">
               {group.items.map((item) => {
                 const atHome = item.fromPantryQty > 0 && item.qty <= 0;
                 const checked = atHome || Boolean(checks[item.productId]);
                 return (
-                  <label
-                    key={item.productId}
-                    className={`flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-3 py-3 ${checked ? "opacity-55" : ""}`}
-                  >
+                  <label key={item.productId} className={`aisle-item ${checked ? "is-checked" : ""}`}>
                     <input
                       type="checkbox"
-                      className="h-5 w-5"
                       checked={checked}
                       disabled={atHome}
                       onChange={(event) => onToggle(item.productId, event.target.checked)}
                     />
-                    <span className={`flex-1 ${checked ? "line-through" : ""}`}>
+                    <span>
                       {item.name}
-                      <span className="muted block text-sm">{atHome ? "уже есть дома" : item.displayQty}</span>
+                      <small>{atHome ? "уже есть дома" : item.displayQty}</small>
                     </span>
-                    <span className="money font-bold">{atHome ? `−${formatRub(item.pantrySaved)}` : formatRub(item.price)}</span>
+                    <strong className="money">{atHome ? `−${formatRub(item.pantrySaved)}` : formatRub(item.price)}</strong>
                   </label>
                 );
               })}
             </div>
-          </div>
+          </section>
         ))}
       </div>
-    </section>
+      <DeliveryCascade mode={menu.mode} />
+    </>
   );
 }

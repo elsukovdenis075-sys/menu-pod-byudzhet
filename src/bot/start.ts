@@ -1,10 +1,17 @@
 import { Bot, InlineKeyboard } from "grammy";
 import { publicConfig } from "@/config";
 import { listPaidSessions } from "@/lib/db";
+import { siteUrl } from "@/lib/paths";
 import { handleBotAction } from "./logic";
 import { dbBotData, resolveSession } from "./runtime";
 
 type GlobalBot = typeof globalThis & { __familyMenuBotStarted?: boolean };
+
+function replyText(reply: { text: string; href?: string }) {
+  if (!reply.href) return reply.text;
+  const path = reply.href.startsWith("http") ? reply.href : `${siteUrl()}${reply.href.startsWith("/") ? reply.href : `/${reply.href}`}`;
+  return `${reply.text}\n${path}`;
+}
 
 function keyboard(buttons?: { label: string; action: string }[]) {
   const kb = new InlineKeyboard();
@@ -32,32 +39,32 @@ export async function startTelegramBot() {
       startToken: payload || undefined,
     });
     const reply = handleBotAction(session, "start", session ? dbBotData(session) : undefined);
-    await ctx.reply(reply.text, { reply_markup: keyboard(reply.buttons) });
+    await ctx.reply(replyText(reply), { reply_markup: keyboard(reply.buttons) });
   });
 
   bot.command("menu", async (ctx) => {
     const session = resolveSession({ telegramId: String(ctx.from?.id ?? "") });
     const reply = handleBotAction(session, "current", session ? dbBotData(session) : undefined);
-    await ctx.reply(reply.text, { reply_markup: keyboard(reply.buttons) });
+    await ctx.reply(replyText(reply), { reply_markup: keyboard(reply.buttons) });
   });
 
   bot.command("cancel", async (ctx) => {
     const session = resolveSession({ telegramId: String(ctx.from?.id ?? "") });
     const reply = handleBotAction(session, "cancel", session ? dbBotData(session) : undefined);
-    await ctx.reply(reply.text);
+    await ctx.reply(replyText(reply));
   });
 
   bot.command("help", async (ctx) => {
     const session = resolveSession({ telegramId: String(ctx.from?.id ?? "") });
     const reply = handleBotAction(session, "help", session ? dbBotData(session) : undefined);
-    await ctx.reply(reply.text);
+    await ctx.reply(replyText(reply));
   });
 
   bot.on("callback_query:data", async (ctx) => {
     const session = resolveSession({ telegramId: String(ctx.from?.id ?? "") });
     const reply = handleBotAction(session, ctx.callbackQuery.data, session ? dbBotData(session) : undefined);
     await ctx.answerCallbackQuery();
-    await ctx.reply(reply.text, { reply_markup: keyboard(reply.buttons) });
+    await ctx.reply(replyText(reply), { reply_markup: keyboard(reply.buttons) });
   });
 
   bot.catch((error) => {

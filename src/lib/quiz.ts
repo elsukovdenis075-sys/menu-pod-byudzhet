@@ -36,6 +36,10 @@ export function emptyQuiz(): QuizAnswers {
     weightGoal: "",
     budget: 0,
     store: "pyaterochka",
+    likedRecipeIds: [],
+    dislikedRecipeIds: [],
+    likedGroups: [],
+    dislikedGroups: [],
   };
 }
 
@@ -85,6 +89,10 @@ export function validateQuiz(input: unknown): { ok: true; quiz: QuizAnswers } | 
     healthyNote: String(raw.healthyNote ?? "").slice(0, 300),
     weightGoal: String(raw.weightGoal ?? "").slice(0, 120),
     allergyCustom: String(raw.allergyCustom ?? "").slice(0, 200),
+    likedRecipeIds: Array.isArray(raw.likedRecipeIds) ? raw.likedRecipeIds.map(String) : [],
+    dislikedRecipeIds: Array.isArray(raw.dislikedRecipeIds) ? raw.dislikedRecipeIds.map(String) : [],
+    likedGroups: Array.isArray(raw.likedGroups) ? raw.likedGroups.map(String) : [],
+    dislikedGroups: Array.isArray(raw.dislikedGroups) ? raw.dislikedGroups.map(String) : [],
   };
   return { ok: true, quiz };
 }

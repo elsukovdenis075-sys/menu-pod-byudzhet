@@ -4,7 +4,7 @@ import { DEMO_QUIZ } from "@/lib/demo";
 import { generateMenu, replaceDish, repriceMenu } from "@/lib/engine/generate";
 import { matchingPantry } from "@/lib/engine/pantry";
 import { menuDishIds, readWeekHistory, recentDishIds, rememberGeneratedWeek } from "@/lib/week-history";
-import { addMonths, isEmail } from "@/lib/format";
+import { addDays, addMonths, isEmail } from "@/lib/format";
 import { validateQuiz } from "@/lib/quiz";
 import type { GeneratedMenu, MealId, QuizAnswers, SessionRecord } from "@/lib/types";
 
@@ -268,6 +268,7 @@ export function payClient(input: {
   email: string;
   offerAccepted: boolean;
   privacyAccepted: boolean;
+  trial?: boolean;
   outcome: "success" | "fail";
 }): { ok: true; botToken: string } | { ok: false; error: string; message?: string } {
   if (!(input.plan in config.prices)) return { ok: false, error: "Выберите тариф." };
@@ -292,7 +293,9 @@ export function payClient(input: {
       plan: input.plan,
       subscriptionStatus: "active",
       subscriptionStartedAt: new Date().toISOString(),
-      nextChargeAt: addMonths(new Date().toISOString(), config.plans[input.plan].months),
+      nextChargeAt: input.trial
+        ? addDays(new Date().toISOString(), config.trial.days)
+        : addMonths(new Date().toISOString(), config.plans[input.plan].months),
     },
   });
   return { ok: true, botToken: state.session.botToken };

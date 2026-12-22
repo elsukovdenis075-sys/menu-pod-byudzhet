@@ -6,6 +6,11 @@ export function formatRub(value: number): string {
   return `${sign}${grouped} ₽`;
 }
 
+export function formatPercent(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return `${String(rounded).replace(".", ",")}%`;
+}
+
 export function formatQty(qty: number, unit: "g" | "ml" | "pcs"): string {
   if (unit === "pcs") {
     const n = Math.round(qty * 10) / 10;
@@ -37,6 +42,12 @@ export function formatDateRu(iso: string): string {
 export function addMonths(iso: string, months: number): string {
   const date = new Date(iso);
   date.setMonth(date.getMonth() + months);
+  return date.toISOString();
+}
+
+export function addDays(iso: string, days: number): string {
+  const date = new Date(iso);
+  date.setDate(date.getDate() + days);
   return date.toISOString();
 }
 

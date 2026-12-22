@@ -14,7 +14,7 @@ import {
   updateClientPantry,
 } from "@/lib/client-store";
 import { EXAMPLE_MENU_QUIZ } from "@/lib/demo";
-import type { GeneratedMenu, MealId } from "@/lib/types";
+import type { GeneratedMenu, MealId, QuizAnswers } from "@/lib/types";
 
 function ResultPageInner() {
   const searchParams = useSearchParams();
@@ -23,6 +23,7 @@ function ResultPageInner() {
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [paid, setPaid] = useState(false);
   const [pantry, setPantry] = useState<string[]>([]);
+  const [quiz, setQuiz] = useState<QuizAnswers | null>(null);
   const [error, setError] = useState("");
 
   async function load(openExample: boolean) {
@@ -39,6 +40,7 @@ function ResultPageInner() {
     setChecks(data.checks || {});
     setPaid(Boolean(data.session?.paid));
     setPantry(data.session?.quiz?.pantry || []);
+    setQuiz(data.session?.quiz || null);
     if (!data.menu) setError("Сначала соберите меню на главной.");
     else setError("");
   }
@@ -96,6 +98,7 @@ function ResultPageInner() {
           checks={checks}
           paid={paid}
           pantry={pantry}
+          quiz={quiz}
           onReplace={replace}
           onToggle={toggle}
           onCheaper={cheaper}

@@ -2,13 +2,51 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { config, type StoreId } from "@/config";
-import { StorePicker } from "@/components/StorePicker";
+import { config, quickStores, type StoreId } from "@/config";
 import { saveClientQuiz } from "@/lib/client-store";
+import { applyDietFilters } from "@/lib/filters";
+import { formatRub } from "@/lib/format";
 import { MENU_MODES, quizForMode } from "@/lib/modes";
-import type { MenuModeId } from "@/lib/types";
+import { EMPTY_TASTE, type TastePrefs } from "@/lib/taste";
+import { DIET_FILTERS, type DietFilterId, type MenuModeId } from "@/lib/types";
+import { TasteDeck } from "@/components/TasteDeck";
 
-const BUDGET_PRESETS = [2500, 4000, 5500, 7000];
+const DEFAULT_PRESETS = [2500, 4000, 5500, 7000];
+const HOLIDAY_PRESETS = [5500, 7500, 9500, 12000];
+const GOURMET_PRESETS = [8000, 11000, 14000, 17000];
+
+const MODE_ICON: Record<MenuModeId, string> = {
+  family: "🏠",
+  student: "⚡",
+  athlete: "💪",
+  senior: "🥣",
+  economy: "₽",
+  gourmet: "🍽️",
+  holiday: "🎄",
+};
+
+const FILTER_ICON: Record<DietFilterId, string> = {
+  lactose: "🥛",
+  fish: "🐟",
+  pork: "🥩",
+  nuts: "🥜",
+  gluten: "🌾",
+  mushrooms: "🍄",
+  spicy: "🌶️",
+};
+
+function presetsFor(mode: MenuModeId) {
+  if (mode === "holiday") return HOLIDAY_PRESETS;
+  if (mode === "gourmet") return GOURMET_PRESETS;
+  return DEFAULT_PRESETS;
+}
+
+function budgetRange(mode: MenuModeId) {
+  if (mode === "holiday") return { min: 4000, max: 16000 };
+  if (mode === "gourmet") return { min: 6000, max: 20000 };
+  if (mode === "economy" || mode === "student") return { min: 1500, max: 8000 };
+  return { min: 2000, max: 14000 };
+}
 
 export function HomeHero() {
   const router = useRouter();
@@ -17,15 +55,24 @@ export function HomeHero() {
   const [budget, setBudget] = useState(defaults.budget);
   const [people, setPeople] = useState(defaults.adults + defaults.children);
   const [store, setStore] = useState<StoreId>(config.defaultStore);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState<DietFilterId[]>([]);
+  const [tasteOpen, setTasteOpen] = useState(false);
+  const [taste, setTaste] = useState<TastePrefs>(EMPTY_TASTE);
   const [error, setError] = useState("");
+  const range = budgetRange(mode);
 
   function chooseMode(next: MenuModeId) {
     const preset = quizForMode(next);
     setMode(next);
     setBudget(preset.budget);
     setPeople(preset.adults + preset.children);
-    if (next === "gourmet") setStore(preset.store);
+    if (next === "gourmet" || next === "holiday") setStore(preset.store);
     setError("");
+  }
+
+  function toggleFilter(id: DietFilterId) {
+    setFilters((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   }
 
   function submit() {
@@ -33,13 +80,17 @@ export function HomeHero() {
       setError("Укажите бюджет на неделю.");
       return;
     }
-    const quiz = {
-      ...quizForMode(mode),
-      adults: Math.max(1, people),
-      children: 0,
-      budget: Math.round(budget),
-      store,
-    };
+    const quiz = applyDietFilters(
+      {
+        ...quizForMode(mode),
+        adults: Math.max(1, people),
+        children: 0,
+        budget: Math.round(budget),
+        store,
+        ...taste,
+      },
+      filters,
+    );
     const saved = saveClientQuiz(quiz);
     if (!saved.ok) {
       setError(saved.error || "Не получилось сохранить.");
@@ -49,89 +100,164 @@ export function HomeHero() {
   }
 
   return (
-    <section className="hero-grid">
-      <div className="pt-2">
-        <h1 className="serif text-[34px] leading-[1.12] md:text-[44px]">
-          Рацион на неделю под ваш бюджет — с точным списком покупок
-        </h1>
-        <p className="muted mt-4 max-w-[34rem] text-[17px] leading-7">
-          Укажите сумму и магазин: от максимальной экономии до блюд как в ресторане.
-        </p>
-        <ul className="mt-6 grid gap-3 text-[16px] leading-6">
-          <li>Экономия на продуктах без спонтанных покупок</li>
-          <li>Обычные продукты из Пятёрочки, Магнита и Чижика</li>
-          <li>Вычитаем, что уже есть дома, и меняем блюда в 1 клик</li>
-        </ul>
+    <section className="app-home">
+      <div className="app-home-head">
+        <p className="hero-kicker">Меню на неделю</p>
+        <h1 className="serif">Рацион под ваш бюджет</h1>
       </div>
 
       <form
-        className="card p-5 md:p-6"
+        className="app-stack"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
         }}
       >
-        <p className="text-sm font-extrabold">Режим</p>
-        <div className="mode-grid mt-2">
-          {MENU_MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`chip ${item.id === mode ? "on" : ""}`}
-              onClick={() => chooseMode(item.id)}
-            >
-              {item.title}
-            </button>
-          ))}
-        </div>
-
-        <label className="mt-5 block text-sm font-extrabold" htmlFor="budget">
-          Бюджет на неделю
-        </label>
-        <input
-          id="budget"
-          inputMode="numeric"
-          className="field money mt-2 text-[24px]"
-          value={budget || ""}
-          onChange={(event) => setBudget(Number(event.target.value.replace(/\s/g, "")) || 0)}
-        />
-        <div className="mt-2 flex flex-wrap gap-2">
-          {BUDGET_PRESETS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={`chip ${budget === value ? "on" : ""}`}
-              onClick={() => setBudget(value)}
-            >
-              {value.toLocaleString("ru-RU")} ₽
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-5 flex items-center justify-between rounded-2xl border border-[var(--line)] bg-white px-3 py-3">
-          <span className="font-extrabold">Человек</span>
-          <div className="flex items-center gap-3">
-            <button type="button" className="chip" onClick={() => setPeople((value) => Math.max(1, value - 1))}>
-              −
-            </button>
-            <span className="w-6 text-center text-xl font-extrabold">{people}</span>
-            <button type="button" className="chip" onClick={() => setPeople((value) => Math.min(12, value + 1))}>
-              +
-            </button>
+        <section className="card app-card">
+          <div className="app-card-head">
+            <h2>Режим</h2>
           </div>
-        </div>
+          <div className="tile-grid tile-grid-modes">
+            {MENU_MODES.map((item) => {
+              const on = item.id === mode;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`select-tile ${on ? "on" : ""}`}
+                  onClick={() => chooseMode(item.id)}
+                >
+                  {on ? <span className="tile-check">✓</span> : null}
+                  <span className="tile-icon" aria-hidden="true">
+                    {MODE_ICON[item.id]}
+                  </span>
+                  <span className="tile-title">{item.title}</span>
+                  <span className="tile-sub">{item.short}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-        <p className="mt-5 text-sm font-extrabold">Магазин</p>
-        <div className="mt-2">
-          <StorePicker value={store} onChange={setStore} />
-        </div>
+        <section className="card app-card">
+          <div className="app-card-head">
+            <h2>Бюджет</h2>
+            <div className="budget-readout money">{formatRub(budget)}</div>
+          </div>
+          <input
+            className="budget-slider"
+            type="range"
+            min={range.min}
+            max={range.max}
+            step={100}
+            value={Math.min(range.max, Math.max(range.min, budget || range.min))}
+            onChange={(event) => setBudget(Number(event.target.value))}
+            aria-label="Бюджет на неделю"
+          />
+          <div className="preset-row">
+            {presetsFor(mode).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`chip ${budget === value ? "on" : ""}`}
+                onClick={() => setBudget(value)}
+              >
+                {value.toLocaleString("ru-RU")} ₽
+              </button>
+            ))}
+          </div>
+          <div className="people-row">
+            <span>Человек</span>
+            <div className="people-stepper">
+              <button type="button" onClick={() => setPeople((value) => Math.max(1, value - 1))}>
+                −
+              </button>
+              <strong>{people}</strong>
+              <button type="button" onClick={() => setPeople((value) => Math.min(12, value + 1))}>
+                +
+              </button>
+            </div>
+          </div>
+        </section>
 
-        {error ? <p className="mt-4 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
+        <section className="card app-card">
+          <div className="app-card-head">
+            <h2>Магазин</h2>
+          </div>
+          <div className="tile-grid tile-grid-stores">
+            {quickStores().map((item) => {
+              const on = store === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`select-tile store-tile ${on ? "on" : ""}`}
+                  onClick={() => setStore(item.id)}
+                >
+                  {on ? <span className="tile-check">✓</span> : null}
+                  <span className="tile-icon" aria-hidden="true">
+                    🛒
+                  </span>
+                  <span className="tile-title">{item.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-        <button type="submit" className="btn mt-5 w-full">
-          Собрать меню под мой бюджет
+        <section className="card app-card">
+          <button type="button" className="filter-toggle" onClick={() => setFiltersOpen((value) => !value)} aria-expanded={filtersOpen}>
+            <span>Исключить продукты / аллергии</span>
+            <span className="muted text-sm font-bold">{filtersOpen ? "Скрыть" : filters.length ? `${filters.length}` : "Открыть"}</span>
+          </button>
+          {filtersOpen ? (
+            <div className="tile-grid tile-grid-filters mt-3">
+              {DIET_FILTERS.map((item) => {
+                const on = filters.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`select-tile ${on ? "on" : ""}`}
+                    onClick={() => toggleFilter(item.id)}
+                  >
+                    {on ? <span className="tile-check">✓</span> : null}
+                    <span className="tile-icon" aria-hidden="true">
+                      {FILTER_ICON[item.id]}
+                    </span>
+                    <span className="tile-title">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </section>
+
+        <button type="button" className="taste-trigger" onClick={() => setTasteOpen(true)}>
+          Настроить вкус ❤️/✕ · 15 сек
+          {taste.likedRecipeIds.length || taste.dislikedRecipeIds.length
+            ? ` · ${taste.likedRecipeIds.length} нравится`
+            : ""}
         </button>
+
+        {error ? <p className="text-sm font-bold text-[var(--danger)]">{error}</p> : null}
+
+        <div className="sticky-cta">
+          <button type="submit" className="btn w-full">
+            Собрать меню
+          </button>
+        </div>
       </form>
+      {tasteOpen ? (
+        <TasteDeck
+          mode={mode}
+          onClose={() => setTasteOpen(false)}
+          onDone={(prefs) => {
+            setTaste(prefs);
+            setTasteOpen(false);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

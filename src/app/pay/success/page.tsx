@@ -24,7 +24,7 @@ export default function SuccessPage() {
         <h1 className="serif text-[32px] leading-tight">Доступ открыт</h1>
         <p className="mt-3">Чек уйдёт на {email || "указанный email"}.</p>
         <div className="mt-5 grid gap-2">
-          <a href={botHref} className="btn w-full">Открыть Telegram</a>
+          <a href={botHref} className="btn w-full">Открыть бота</a>
           <Link href="/cabinet" className="btn btn-secondary w-full">Личный кабинет</Link>
         </div>
       </section>

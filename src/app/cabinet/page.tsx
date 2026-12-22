@@ -15,7 +15,7 @@ import {
   updateClientPantry,
   updateClientSubscription,
 } from "@/lib/client-store";
-import type { GeneratedMenu, MealId, PlanId } from "@/lib/types";
+import type { GeneratedMenu, MealId, PlanId, QuizAnswers } from "@/lib/types";
 
 export default function CabinetPage() {
   const [menu, setMenu] = useState<GeneratedMenu | null>(null);
@@ -26,6 +26,7 @@ export default function CabinetPage() {
   const [nextCharge, setNextCharge] = useState<string | null>(null);
   const [history, setHistory] = useState<{ id: string; createdAt: string; total: number }[]>([]);
   const [pantry, setPantry] = useState<string[]>([]);
+  const [quiz, setQuiz] = useState<QuizAnswers | null>(null);
   const [error, setError] = useState("");
 
   async function load() {
@@ -38,6 +39,7 @@ export default function CabinetPage() {
     setNextCharge(data.session?.nextChargeAt || null);
     setHistory(data.history || []);
     setPantry(data.session?.quiz?.pantry || []);
+    setQuiz(data.session?.quiz || null);
     if (!data.session?.paid) setError("Кабинет открывается после оплаты.");
   }
 
@@ -99,7 +101,7 @@ export default function CabinetPage() {
               ) : (
                 <button type="button" className="btn btn-secondary w-full" onClick={() => subscription("resume")}>Возобновить</button>
               )}
-              <Link href="/bot" className="btn btn-secondary w-full">Telegram</Link>
+              <Link href="/bot" className="btn btn-secondary w-full">Бот</Link>
             </div>
           </section>
           {history.length > 1 ? (
@@ -119,6 +121,7 @@ export default function CabinetPage() {
                 checks={checks}
                 paid
                 pantry={pantry}
+                quiz={quiz}
                 onReplace={replace}
                 onToggle={toggle}
                 onRebuild={rebuild}

@@ -4,7 +4,7 @@
  * (цены продуктов можно поправить в `src/lib/catalog/products.ts`).
  */
 
-export const BRAND_NAME = "Меню по бюджету";
+export const BRAND_NAME = "Рацио";
 
 export const config = {
   brandName: BRAND_NAME,
@@ -16,6 +16,13 @@ export const config = {
     month: 349,
     quarter: 790,
     year: 1990,
+  },
+
+  trial: {
+    price: 49,
+    days: 3,
+    label: "49 ₽ за первые 3 дня",
+    hint: "Потом выбранный тариф. Отмена в 1 клик.",
   },
 
   plans: {
@@ -62,11 +69,17 @@ export const config = {
     channelInviteText: "Полезные идеи на неделю и спокойные напоминания — без обязательной подписки.",
   },
 
+  messengers: {
+    telegramLabel: "Telegram",
+    maxLabel: "MAX",
+    availability: "Рацио доступен в Telegram и MAX.",
+  },
+
   /** Один ритм обновления меню: каждую неделю, в понедельник утром. */
   menuUpdateRhythm: "weekly" as const,
   menuUpdateWeekday: 1,
   menuUpdateHourLocal: 8,
-  menuUpdateLabel: "каждое воскресенье вечером готовим меню на новую неделю и присылаем в ваш Telegram в понедельник утром",
+  menuUpdateLabel: "каждое воскресенье вечером готовим меню на новую неделю и присылаем в ваш Telegram или MAX в понедельник утром",
 
   landing: {
     offer: "Рацион на неделю под ваш бюджет — с точным списком покупок",
@@ -82,7 +95,7 @@ export const config = {
       "Меню под бюджет собирается примерно за 2 минуты.",
       "Домашние запасы вычитаются из списка и из суммы.",
       "Любое блюдо можно заменить в один клик.",
-      "Список по отделам магазина приходит в Telegram.",
+      "Список по отделам магазина приходит в Telegram и MAX.",
     ],
     savingsMonthMin: 3000,
     savingsMonthMax: 5000,
@@ -229,8 +242,47 @@ export const config = {
   },
 } as const;
 
+/**
+ * Партнёрские ссылки доставки.
+ * Чтобы подключить реальные affiliate URL и промокоды, вставьте их в поля url и promo —
+ * кнопки под списком покупок подхватят значения сразу, без правок вёрстки.
+ */
+export const PARTNER_LINKS = {
+  kuper: {
+    id: "kuper" as const,
+    title: "Купер",
+    button: "Заказать продукты в Купере",
+    // Вставьте партнёрскую ссылку Купера:
+    url: "https://kuper.ru/",
+    // Вставьте промокод, если он есть:
+    promo: "",
+    note: "Скидка на первый заказ · доставка из Пятёрочки, Перекрёстка, Ленты и Ашана",
+  },
+  magnit: {
+    id: "magnit" as const,
+    title: "Магнит Доставка",
+    button: "Магнит Доставка",
+    // Вставьте партнёрскую ссылку Магнит Доставки:
+    url: "https://dostavka.magnit.ru/",
+    // Вставьте промокод, если он есть:
+    promo: "",
+    note: "−35% на первый заказ",
+  },
+  vkusvill: {
+    id: "vkusvill" as const,
+    title: "ВкусВилл",
+    button: "ВкусВилл",
+    // Вставьте партнёрскую ссылку ВкусВилл:
+    url: "https://vkusvill.ru/",
+    // Вставьте промокод, если он есть:
+    promo: "",
+    note: "Свежие продукты и ПП",
+  },
+} as const;
+
 export type PlanId = keyof typeof config.prices;
 export type StoreId = (typeof config.stores)[number]["id"];
+export type PartnerId = keyof typeof PARTNER_LINKS;
 
 export function isStoreId(value: unknown): value is StoreId {
   return typeof value === "string" && config.stores.some((store) => store.id === value);
@@ -266,11 +318,18 @@ export function quarterVsThreeMonths(): { threeMonths: number; save: number } {
   return { threeMonths, save: threeMonths - config.prices.quarter };
 }
 
+export function partnerHref(partner: (typeof PARTNER_LINKS)[PartnerId]): string {
+  if (!partner.promo) return partner.url;
+  const join = partner.url.includes("?") ? "&" : "?";
+  return `${partner.url}${join}promo=${encodeURIComponent(partner.promo)}`;
+}
+
 export function publicConfig() {
   return {
     brandName: config.brandName,
     tagline: config.tagline,
     prices: config.prices,
+    trial: config.trial,
     plans: config.plans,
     legal: config.legal,
     telegram: {
@@ -279,6 +338,7 @@ export function publicConfig() {
       channelUrl: config.telegram.channelUrl,
       channelInviteText: config.telegram.channelInviteText,
     },
+    messengers: config.messengers,
     menuUpdateRhythm: config.menuUpdateRhythm,
     menuUpdateLabel: config.menuUpdateLabel,
     botLive: Boolean(process.env.TELEGRAM_BOT_TOKEN),

@@ -142,12 +142,12 @@ function QuizInner() {
                 <button
                   key={item.id}
                   type="button"
-                  className={`rounded-2xl border px-3 py-3 text-left ${quiz.mode === item.id ? "border-[#2b2118] bg-[#2b2118] text-white" : "border-[var(--line)] bg-white"}`}
+                  className={`rounded-2xl border px-3 py-3 text-left ${quiz.mode === item.id ? "border-[var(--forest)] bg-[var(--forest)] text-white" : "border-[var(--line)] bg-white"}`}
                   onClick={() => chooseMode(item.id)}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-extrabold">{item.title}</span>
-                    <span className={`text-xs font-bold ${quiz.mode === item.id ? "text-[#f3d7c4]" : "text-[var(--muted)]"}`}>{item.short}</span>
+                    <span className={`text-xs font-bold ${quiz.mode === item.id ? "text-[#d7eadc]" : "text-[var(--muted)]"}`}>{item.short}</span>
                   </div>
                 </button>
               ))}
