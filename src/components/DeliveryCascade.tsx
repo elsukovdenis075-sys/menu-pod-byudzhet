@@ -23,11 +23,9 @@ export function DeliveryCascade({ mode }: { mode: MenuModeId }) {
       <p className="mt-4 text-sm font-extrabold">Уже заказывали в Купере?</p>
       <div className="delivery-secondary">
         {secondary.map((partner) => (
-          <a key={partner.id} href={partnerHref(partner)} target="_blank" rel="noreferrer" className="btn btn-secondary w-full">
-            <span>
-              {partner.button}
-              <span className="muted mt-1 block text-xs font-bold">{partner.note}</span>
-            </span>
+          <a key={partner.id} href={partnerHref(partner)} target="_blank" rel="noreferrer" className="btn btn-secondary delivery-secondary-btn w-full">
+            <span className="delivery-secondary-title">{partner.button}</span>
+            <span className="muted text-xs font-bold">{partner.note}</span>
           </a>
         ))}
       </div>

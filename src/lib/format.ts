@@ -6,6 +6,11 @@ export function formatRub(value: number): string {
   return `${sign}${grouped} ₽`;
 }
 
+export function formatPercent(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  return `${String(rounded).replace(".", ",")}%`;
+}
+
 export function formatQty(qty: number, unit: "g" | "ml" | "pcs"): string {
   if (unit === "pcs") {
     const n = Math.round(qty * 10) / 10;
