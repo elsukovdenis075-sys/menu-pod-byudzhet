@@ -1,7 +1,7 @@
 import type { StoreId } from "../config";
 
 export type MealId = "breakfast" | "lunch" | "dinner";
-export type MenuModeId = "family" | "student" | "athlete" | "senior" | "economy" | "gourmet";
+export type MenuModeId = "family" | "student" | "athlete" | "senior" | "economy" | "gourmet" | "holiday";
 export type EquipmentId =
   | "stove"
   | "oven"
@@ -312,6 +312,30 @@ export const EXCLUSION_CHIPS = [
   "Майонез",
   "Свинина",
   "Рыба",
+];
+
+export type DietFilterId =
+  | "lactose"
+  | "fish"
+  | "pork"
+  | "nuts"
+  | "gluten"
+  | "mushrooms"
+  | "spicy";
+
+export const DIET_FILTERS: {
+  id: DietFilterId;
+  label: string;
+  allergens: AllergenId[];
+  exclusions: string[];
+}[] = [
+  { id: "lactose", label: "Лактоза / молочка", allergens: ["lactose"], exclusions: ["молоко", "молочка", "сметана", "творог", "сыр", "кефир"] },
+  { id: "fish", label: "Рыба и морепродукты", allergens: ["fish", "seafood"], exclusions: ["рыба", "морепродукты", "селёдка", "креветки"] },
+  { id: "pork", label: "Свинина", allergens: [], exclusions: ["свинина", "бекон", "ветчина"] },
+  { id: "nuts", label: "Орехи", allergens: ["nuts", "peanut"], exclusions: ["орехи", "арахис"] },
+  { id: "gluten", label: "Глютен", allergens: ["gluten"], exclusions: ["глютен"] },
+  { id: "mushrooms", label: "Грибы", allergens: [], exclusions: ["грибы", "шампиньоны"] },
+  { id: "spicy", label: "Острое", allergens: [], exclusions: ["острое"] },
 ];
 
 export const RU_CITIES = [

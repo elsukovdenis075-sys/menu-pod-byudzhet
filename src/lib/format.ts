@@ -40,6 +40,12 @@ export function addMonths(iso: string, months: number): string {
   return date.toISOString();
 }
 
+export function addDays(iso: string, days: number): string {
+  const date = new Date(iso);
+  date.setDate(date.getDate() + days);
+  return date.toISOString();
+}
+
 export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }

@@ -6,7 +6,8 @@ import { getStore, type StoreId } from "@/config";
 import { StorePicker } from "@/components/StorePicker";
 import { menuPantryOptions } from "@/lib/engine/pantry";
 import { formatRub } from "@/lib/format";
-import { MEAL_TITLES, type GeneratedMenu, type MealId } from "@/lib/types";
+import { menuIntro } from "@/lib/intro";
+import { MEAL_TITLES, type GeneratedMenu, type MealId, type QuizAnswers } from "@/lib/types";
 import { ShoppingList } from "./ShoppingList";
 
 export function MenuResult({
@@ -14,6 +15,7 @@ export function MenuResult({
   checks,
   paid,
   pantry,
+  quiz,
   onReplace,
   onToggle,
   onCheaper,
@@ -25,6 +27,7 @@ export function MenuResult({
   checks: Record<string, boolean>;
   paid: boolean;
   pantry: string[];
+  quiz?: QuizAnswers | null;
   onReplace: (dayIndex: number, meal: MealId) => Promise<void>;
   onToggle: (productId: string, checked: boolean) => void;
   onCheaper?: () => Promise<void>;
@@ -57,6 +60,8 @@ export function MenuResult({
   }
 
   return (
+    <>
+    <p className="menu-intro">{menuIntro(quiz, menu)}</p>
     <div className="result-grid">
       <aside className="result-aside">
         <section className="card p-5">
@@ -233,6 +238,7 @@ export function MenuResult({
         </div>
       </div>
     </div>
+    </>
   );
 }
 

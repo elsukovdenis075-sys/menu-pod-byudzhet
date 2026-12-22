@@ -38,7 +38,7 @@ for (const recipe of RECIPES) {
   assert(timeHint.test(blob), `${recipe.id}: в шагах нет времени, объёма или температуры`);
 }
 
-const modes: MenuModeId[] = ["family", "student", "athlete", "senior", "economy", "gourmet"];
+const modes: MenuModeId[] = ["family", "student", "athlete", "senior", "economy", "gourmet", "holiday"];
 const weekReports: Record<string, string[][]> = {};
 
 for (const mode of modes) {
@@ -88,6 +88,39 @@ assert(gourmetRecipes.length >= 36, `Для режима «Как в ресто�
 assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("breakfast")).length >= 12, "Нужно минимум 12 завтраков для режима «Как в ресторане»");
 assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("lunch")).length >= 12, "Нужно минимум 12 обедов для режима «Как в ресторане»");
 assert(gourmetRecipes.filter((recipe) => recipe.meals.includes("dinner")).length >= 12, "Нужно минимум 12 ужинов для режима «Как в ресторане»");
+
+const holidayRecipes = RECIPES.filter((recipe) => recipe.modes.includes("holiday"));
+assert(holidayRecipes.length >= 36, `Для режима «Новогодний стол» нужно минимум 36 блюд, получили ${holidayRecipes.length}`);
+assert(holidayRecipes.filter((recipe) => recipe.meals.includes("breakfast")).length >= 12, "Нужно минимум 12 праздничных завтраков");
+assert(holidayRecipes.filter((recipe) => recipe.meals.includes("lunch")).length >= 12, "Нужно минимум 12 праздничных салатов и закусок");
+assert(holidayRecipes.filter((recipe) => recipe.meals.includes("dinner")).length >= 12, "Нужно минимум 12 праздничных горячих блюд");
+
+const holidayQuiz = { ...quizForMode("holiday"), cookDaysCount: 7, skipDays: [] as number[] };
+const holidayMenu = generateMenu(holidayQuiz, { seed: "holiday-check", menuId: "holiday-check" });
+assert(holidayMenu.mode === "holiday", "Новогодний режим должен сохраниться");
+assert(holidayMenu.store === "perekrestok", "Новогодний стол по умолчанию считает Перекрёсток");
+assert(holidayMenu.days.every((day) => day.dishes.length === 3), "Новогоднее меню должно содержать завтрак, обед и ужин");
+assert(holidayMenu.days.every((day) => day.dishes.every((dish) => RECIPES.find((recipe) => recipe.id === dish.recipeId)?.modes.includes("holiday"))), "Новогоднее меню должно брать праздничные блюда");
+
+const excluded = generateMenu(
+  {
+    ...quizForMode("family"),
+    hasAllergies: true,
+    allergies: ["lactose"],
+    exclusions: ["грибы", "свинина"],
+  },
+  { seed: "exclude-check", menuId: "exclude-check" },
+);
+assert(excluded.days.every((day) => day.dishes.length === 3), "После исключений каждый приём пищи должен остаться заполненным");
+assert(
+  excluded.days.every((day) =>
+    day.dishes.every((dish) => {
+      const recipe = RECIPES.find((item) => item.id === dish.recipeId);
+      return recipe && !recipe.allergens.includes("lactose") && !recipe.ingredients.some((item) => item.productId === "mushrooms" || item.productId === "pork" || item.productId === "bacon" || item.productId === "ham");
+    }),
+  ),
+  "Исключения по молочке, грибам и свинине должны убирать такие блюда",
+);
 
 assert(config.stores.length === 16, `Ожидали 16 магазинов, получили ${config.stores.length}`);
 const family = generateMenu(quizForMode("family"), { seed: "store-check", menuId: "store-check" });

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { config, getStore, storePriceNote } from "@/config";
+import { DeliveryCascade } from "@/components/DeliveryCascade";
 import { shoppingMessage } from "@/lib/engine/shopping";
 import { formatRub } from "@/lib/format";
 import type { GeneratedMenu } from "@/lib/types";
@@ -39,6 +40,7 @@ export function ShoppingList({
   }
 
   return (
+    <>
     <section className="card p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <h2 className="serif text-[24px] leading-tight">Список покупок</h2>
@@ -83,5 +85,7 @@ export function ShoppingList({
         ))}
       </div>
     </section>
+    <DeliveryCascade mode={menu.mode} />
+    </>
   );
 }

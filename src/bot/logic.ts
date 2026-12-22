@@ -9,6 +9,7 @@ import { MEAL_TITLES } from "@/lib/types";
 export type BotReply = {
   text: string;
   buttons?: { label: string; action: string }[];
+  href?: string;
 };
 
 export type BotData = {
@@ -71,14 +72,47 @@ export function recipeText(menu: GeneratedMenu, recipeId?: string): string {
   ].join("\n");
 }
 
+function helpText(cfg: ReturnType<typeof publicConfig>): string {
+  return [
+    `Помощь ${cfg.brandName}`,
+    cfg.messengers.availability,
+    `Поддержка: ${cfg.legal.supportTelegram}`,
+    cfg.legal.supportTelegramUrl,
+    cfg.legal.supportEmail ? `Email: ${cfg.legal.supportEmail}` : "",
+    `Сайт: ${siteUrl()}`,
+    "Подписку можно отменить в любой момент командой /cancel или в кабинете в 1 клик.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function handleBotAction(session: SessionRecord | null, action: string, data?: BotData, extra?: string): BotReply {
   const cfg = publicConfig();
-  const quizUrl = `${siteUrl()}/quiz/`;
-  const payUrl = `${siteUrl()}/checkout/`;
+  if (action === "open_quiz") {
+    return {
+      text: "Откройте главную и соберите меню: режим, бюджет и магазин.",
+      href: "/",
+      buttons: [{ label: "На главную", action: "open_quiz" }],
+    };
+  }
+  if (action === "open_pay") {
+    return {
+      text: `Оформление подписки ${cfg.brandName}: сначала ${cfg.trial.label}, затем выбранный тариф. Отмена в 1 клик.`,
+      href: "/checkout/",
+      buttons: [{ label: "Перейти к оплате", action: "open_pay" }],
+    };
+  }
+  if (action === "open_cabinet") {
+    return {
+      text: "Кабинет открывается на сайте после оплаты.",
+      href: "/cabinet/",
+      buttons: [{ label: "Открыть кабинет", action: "open_cabinet" }],
+    };
+  }
 
   if (!session) {
     return {
-      text: `Здравствуйте! Это ${cfg.brandName}. Здесь будет меню на неделю, список покупок и обновления.\n\nСначала соберите меню на сайте — анкета занимает пару минут.`,
+      text: `Здравствуйте! Это ${cfg.brandName}. Здесь будет меню на неделю, список покупок и обновления в Telegram и MAX.\n\nСначала соберите меню на сайте — это занимает пару минут.`,
       buttons: [
         { label: "Собрать меню", action: "open_quiz" },
         { label: "Помощь", action: "help" },
@@ -92,12 +126,19 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
     if (!session.paid) {
       return {
         text: menu
-          ? `Меню уже собрано: ${formatRub(menu.total)} из ${formatRub(menu.budget)}. Чтобы забрать его себе, получать обновления и пересобирать неделю, оформите подписку. Подписка на канал для этого не нужна.`
-          : `Это ${cfg.brandName}. Меню и обновления будут приходить сюда. Сначала пройдите анкету на сайте.`,
-        buttons: [
-          { label: menu ? "Оформить подписку" : "Собрать меню", action: menu ? "open_pay" : "open_quiz" },
-          { label: "Помощь", action: "help" },
-        ],
+          ? `Меню уже собрано: ${formatRub(menu.total)} из ${formatRub(menu.budget)}. Можно посмотреть его здесь, а чтобы сохранить и получать обновления — оформите подписку. Сначала ${cfg.trial.label}.`
+          : `Это ${cfg.brandName}. Меню и обновления будут приходить в Telegram и MAX. Сначала соберите меню на сайте.`,
+        buttons: menu
+          ? [
+              { label: "Посмотреть меню", action: "current" },
+              { label: "Список покупок", action: "shopping" },
+              { label: "Оформить подписку", action: "open_pay" },
+              { label: "Помощь", action: "help" },
+            ]
+          : [
+              { label: "Собрать меню", action: "open_quiz" },
+              { label: "Помощь", action: "help" },
+            ],
       };
     }
     return {
@@ -115,16 +156,7 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
 
   if (action === "help") {
     return {
-      text: [
-        `Помощь ${cfg.brandName}`,
-        `Поддержка в Telegram: ${cfg.legal.supportTelegram}`,
-        cfg.legal.supportTelegramUrl,
-        cfg.legal.supportEmail ? `Email: ${cfg.legal.supportEmail}` : "",
-        `Сайт: ${siteUrl()}`,
-        "Подписку можно отменить в любой момент командой /cancel.",
-      ]
-        .filter(Boolean)
-        .join("\n"),
+      text: helpText(cfg),
       buttons: [{ label: "Назад", action: "menu_home" }],
     };
   }
@@ -136,31 +168,40 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
     };
   }
 
-  if (!session.paid) {
+  if (!session.paid && action !== "current" && action !== "shopping" && action !== "recipes" && !action.startsWith("recipe:")) {
     return {
-      text: "Полное меню уже можно посмотреть на сайте. Забрать его в личный чат Telegram, сохранять и получать обновления можно после оплаты.",
-      buttons: [
-        { label: "Оформить подписку", action: "open_pay" },
-        { label: "Открыть анкету", action: "open_quiz" },
-      ],
+      text: menu
+        ? "Полное меню уже можно посмотреть здесь. Сохранить его, пересобрать неделю и получать обновления можно после оплаты."
+        : "Сначала соберите меню на сайте. После этого его можно посмотреть здесь.",
+      buttons: menu
+        ? [
+            { label: "Посмотреть меню", action: "current" },
+            { label: "Оформить подписку", action: "open_pay" },
+          ]
+        : [
+            { label: "Собрать меню", action: "open_quiz" },
+            { label: "Помощь", action: "help" },
+          ],
     };
   }
 
   if (action === "current") {
-    if (!menu) return { text: "Текущего меню пока нет. Соберите неделю заново.", buttons: [{ label: "Пересобрать", action: "rebuild" }] };
+    if (!menu) return { text: "Текущего меню пока нет. Соберите неделю на сайте.", buttons: [{ label: "Собрать меню", action: "open_quiz" }] };
     return { text: menuSummary(menu), buttons: [{ label: "Список покупок", action: "shopping" }, { label: "Рецепты", action: "recipes" }] };
   }
 
   if (action === "shopping") {
-    if (!menu) return { text: "Списка покупок пока нет." };
+    if (!menu) return { text: "Списка покупок пока нет.", buttons: [{ label: "Собрать меню", action: "open_quiz" }] };
     return {
       text: shoppingMessage(cfg.brandName, menu.budget, menu.total, menu.shopping, menu.storeTitle, menu.priceNote),
-      buttons: [{ label: "Отметить покупки на сайте", action: "open_cabinet" }],
+      buttons: session.paid
+        ? [{ label: "Отметить покупки на сайте", action: "open_cabinet" }]
+        : [{ label: "Оформить подписку", action: "open_pay" }],
     };
   }
 
   if (action === "recipes") {
-    if (!menu) return { text: "Рецептов пока нет." };
+    if (!menu) return { text: "Рецептов пока нет.", buttons: [{ label: "Собрать меню", action: "open_quiz" }] };
     const first = menu.days[0]?.dishes[0];
     return {
       text: recipeText(menu, extra || first?.recipeId),
@@ -176,7 +217,7 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
   }
 
   if (action === "rebuild" || action === "update") {
-    if (!session.quiz) return { text: "Анкета не найдена. Пройдите её на сайте.", buttons: [{ label: "Анкета", action: "open_quiz" }] };
+    if (!session.quiz) return { text: "Анкета не найдена. Соберите меню на сайте.", buttons: [{ label: "Собрать меню", action: "open_quiz" }] };
     const recentIds = (data?.getMenuHistory() ?? []).slice(0, 3).flatMap((item) => item.days.flatMap((day) => day.dishes.map((dish) => dish.recipeId)));
     const next = generateMenu(session.quiz, { seed: `${session.id}:${Date.now()}`, recentIds, weekOffset: (data?.getMenuHistory() ?? []).length });
     data?.saveMenu(next);
@@ -205,7 +246,7 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
         plan ? `Тариф: ${plan.title}, ${formatRub(config.prices[session.plan!])}` : "Тариф не выбран",
         session.nextChargeAt ? `Следующее списание: ${formatDateRu(session.nextChargeAt)}` : "",
         `Обновление меню: ${cfg.menuUpdateLabel}`,
-        "Отменить можно в любой момент.",
+        "Отменить можно в любой момент в 1 клик.",
       ]
         .filter(Boolean)
         .join("\n"),
@@ -225,10 +266,6 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
     data?.resumeSubscription();
     return { text: "Подписка снова активна. Это тестовое возобновление." };
   }
-
-  if (action === "open_quiz") return { text: `Анкета: ${quizUrl}` };
-  if (action === "open_pay") return { text: `Оплата: ${payUrl}` };
-  if (action === "open_cabinet") return { text: `Кабинет: ${siteUrl()}/cabinet/` };
 
   return handleBotAction(session, "menu_home", data);
 }

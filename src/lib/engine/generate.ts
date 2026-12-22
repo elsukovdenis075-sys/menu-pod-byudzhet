@@ -75,14 +75,17 @@ function recipeFitsDifficulty(recipe: Recipe, quiz: QuizAnswers): boolean {
 function blockedAllergens(quiz: QuizAnswers): Set<string> {
   const set = new Set<string>(quiz.hasAllergies ? quiz.allergies : []);
   const custom = expandNeedles([quiz.allergyCustom]);
-  if (custom.some((item) => item.includes("глютен"))) set.add("gluten");
-  if (custom.some((item) => item.includes("лактоз") || item.includes("молок"))) set.add("lactose");
-  if (custom.some((item) => item.includes("орех"))) set.add("nuts");
+  const extra = expandNeedles([...quiz.exclusions, quiz.allergyCustom]);
+  if (custom.some((item) => item.includes("глютен")) || extra.some((item) => item.includes("глютен"))) set.add("gluten");
+  if (custom.some((item) => item.includes("лактоз") || item.includes("молок") || item.includes("молочк")) || extra.some((item) => item.includes("лактоз") || item.includes("молок") || item.includes("молочк"))) {
+    set.add("lactose");
+  }
+  if (custom.some((item) => item.includes("орех")) || extra.some((item) => item.includes("орех"))) set.add("nuts");
   if (custom.some((item) => item.includes("яйц"))) set.add("eggs");
-  if (custom.some((item) => item.includes("рыб"))) set.add("fish");
-  if (custom.some((item) => item.includes("морепродукт"))) set.add("seafood");
+  if (custom.some((item) => item.includes("рыб")) || extra.some((item) => item.includes("рыб"))) set.add("fish");
+  if (custom.some((item) => item.includes("морепродукт")) || extra.some((item) => item.includes("морепродукт"))) set.add("seafood");
   if (custom.some((item) => item.includes("соя") || item.includes("соев"))) set.add("soy");
-  if (custom.some((item) => item.includes("арахис"))) set.add("peanut");
+  if (custom.some((item) => item.includes("арахис")) || extra.some((item) => item.includes("арахис"))) set.add("peanut");
   return set;
 }
 
@@ -152,7 +155,9 @@ function scaleDish(recipe: Recipe, meal: MealId, quiz: QuizAnswers, portionScale
           ? " · порция с запасом белка"
           : quiz.mode === "gourmet"
             ? " · блюдо как в ресторане"
-            : "";
+            : quiz.mode === "holiday"
+              ? " · новогодний стол"
+              : "";
   return {
     recipeId: recipe.id,
     name: recipe.name,
@@ -268,6 +273,7 @@ function pickRecipe(
     if (quiz.mode === "athlete") score += recipe.proteinPerAdult / 4;
     if (quiz.mode === "senior") score += recipe.gentle ? 5 : 0;
     if (quiz.mode === "gourmet") score += recipe.pleasant ? 5 : 0;
+    if (quiz.mode === "holiday") score += recipe.pleasant ? 4 : 0;
     if (mode === "tasty" && quiz.mode === "family") score += recipe.pleasant ? 8 : 0;
     if (mode === "balance" && quiz.mode === "family") score += recipe.pleasant ? 1.5 : 0;
     if (mode !== "cheap" && quiz.mode !== "economy") score += Math.min(6, cost / 80);
@@ -340,7 +346,13 @@ function assembleDays(
         candidatePool(quiz, meal, usedIds, usedTitles, dayOthers, recentIds, true, false),
         candidatePool(quiz, meal, usedIds, usedTitles, dayOthers, recentIds, true, true),
       ];
-      const recipe = pickFromPools(pools, used, pantryIds, portions, rand, mode, kcal, quiz);
+      let recipe = pickFromPools(pools, used, pantryIds, portions, rand, mode, kcal, quiz);
+      if (!recipe) {
+        const fallback = eligibleRecipes(quiz, meal);
+        const unused = fallback.filter((item) => !used.has(item.id));
+        const pool = unused.length ? unused : fallback;
+        recipe = pool[Math.floor(rand() * pool.length)] ?? pool[0] ?? null;
+      }
       if (!recipe) continue;
       used.set(recipe.id, (used.get(recipe.id) ?? 0) + 1);
       usedTitles.add(recipeTitle(recipe));
@@ -349,7 +361,19 @@ function assembleDays(
     dishes.sort((a, b) => meals.indexOf(a.meal) - meals.indexOf(b.meal));
     result.push({ dayIndex, dayName: DAY_NAMES[dayIndex], dishes });
   }
-  return result.sort((a, b) => a.dayIndex - b.dayIndex);
+  const filled = result.sort((a, b) => a.dayIndex - b.dayIndex);
+  for (const day of filled) {
+    for (const meal of meals) {
+      if (day.dishes.some((dish) => dish.meal === meal)) continue;
+      const fallback = eligibleRecipes(quiz, meal);
+      const usedIds = new Set(filled.flatMap((item) => item.dishes.map((dish) => dish.recipeId)));
+      const recipe = fallback.find((item) => !usedIds.has(item.id)) ?? fallback[0];
+      if (!recipe) continue;
+      day.dishes.push(scaleDish(recipe, meal, quiz));
+    }
+    day.dishes.sort((a, b) => meals.indexOf(a.meal) - meals.indexOf(b.meal));
+  }
+  return filled;
 }
 
 function replaceDishInDays(
@@ -730,6 +754,7 @@ export function replaceDish(
       const speedBonus = quiz.mode === "student" && recipe.minutes <= 20 ? 18 : 0;
       const gentleBonus = quiz.mode === "senior" && recipe.gentle ? 16 : 0;
       const gourmetBonus = quiz.mode === "gourmet" && recipe.pleasant ? 12 : 0;
+      const holidayBonus = quiz.mode === "holiday" && recipe.pleasant ? 10 : 0;
       const cheapBonus = quiz.mode === "economy" ? Math.max(0, 30 - shopping.total / 80) : 0;
       const varietyBonus = recipe.name === current.name ? -40 : 12;
       return {
@@ -739,7 +764,8 @@ export function replaceDish(
         score:
           unusedBonus +
           pleasantBonus +
-          gourmetBonus -
+          gourmetBonus +
+          holidayBonus -
           collisionPenalty +
           proteinBonus +
           speedBonus +

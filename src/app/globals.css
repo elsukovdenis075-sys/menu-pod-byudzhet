@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6efe6;
-  --bg-deep: #efe4d6;
-  --paper: #fffaf4;
-  --ink: #2b2118;
-  --muted: #7a6a5b;
-  --line: #eadfD2;
-  --accent: #c4512c;
-  --accent-dark: #9d3d1e;
-  --leaf: #2f6b4f;
-  --leaf-soft: #e5f2ea;
-  --gold: #c48a1a;
-  --gold-soft: #fff3d6;
+  --bg: #fafbf9;
+  --bg-deep: #eef3ef;
+  --paper: #ffffff;
+  --ink: #0b3b24;
+  --muted: #5d6f64;
+  --line: #dce6df;
+  --accent: #15803d;
+  --accent-dark: #0f6a32;
+  --forest: #0b3b24;
+  --leaf: #15803d;
+  --leaf-soft: #e7f5ec;
+  --gold: #9a7420;
+  --gold-soft: #f6efd9;
   --danger: #a33b32;
-  --shadow: 0 18px 40px rgba(80, 48, 24, 0.08);
+  --shadow: 0 18px 40px rgba(11, 59, 36, 0.08);
+  --glass: rgba(255, 255, 255, 0.78);
 }
 
 @theme inline {
@@ -33,7 +35,8 @@
 html, body {
   min-height: 100%;
   background:
-    radial-gradient(1200px 500px at 50% -10%, #fff7ec 0%, transparent 55%),
+    radial-gradient(900px 420px at 12% -8%, rgba(21, 128, 61, 0.10) 0%, transparent 55%),
+    radial-gradient(700px 380px at 100% 0%, rgba(11, 59, 36, 0.06) 0%, transparent 50%),
     var(--bg);
   color: var(--ink);
   font-family: var(--font-manrope), "Segoe UI", sans-serif;
@@ -71,13 +74,24 @@ button, input, textarea, select {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px 8px;
+  padding: 16px 20px 10px;
 }
 
 .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   flex: 0 0 auto;
   font-size: 22px;
   white-space: nowrap;
+  color: var(--forest);
+}
+
+.brand-mark {
+  display: block;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 8px 18px rgba(11, 59, 36, 0.16);
 }
 
 .site-nav {
@@ -115,7 +129,7 @@ button, input, textarea, select {
 }
 
 .site-nav a.plan-pill:hover {
-  border-color: #d9cbb8;
+  border-color: #b7cbbd;
 }
 
 #how-it-works,
@@ -149,6 +163,13 @@ button, input, textarea, select {
   text-underline-offset: 2px;
 }
 
+.site-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
 .site-footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -167,6 +188,128 @@ button, input, textarea, select {
 .how-grid,
 .tariff-grid {
   grid-template-columns: 1fr;
+}
+
+.hero-copy {
+  padding-top: 8px;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--leaf-soft);
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.hero-points {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.hero-points li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.hero-points li::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.hero-panel {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+}
+
+.holiday-card {
+  width: 100%;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid #cfe3d5;
+  background: linear-gradient(180deg, #f3faf5, #fff);
+  padding: 12px 14px;
+}
+
+.holiday-card.on {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: #fff;
+}
+
+.filter-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.trial-note {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--leaf-soft);
+  color: var(--forest);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.delivery-card {
+  margin-top: 14px;
+}
+
+.delivery-secondary {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bot-shell {
+  overflow: hidden;
+  border-radius: 28px;
+  background: #d7eadc;
+}
+
+.bot-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.menu-intro {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--leaf-soft);
+  color: var(--forest);
+  line-height: 1.55;
 }
 
 .result-aside {
@@ -276,7 +419,7 @@ button, input, textarea, select {
 }
 
 .btn-leaf {
-  background: var(--leaf);
+  background: var(--forest);
 }
 
 .chip {
@@ -309,9 +452,9 @@ button, input, textarea, select {
 }
 
 .chip.on {
-  background: #2b2118;
+  background: var(--forest);
   color: #fff;
-  border-color: #2b2118;
+  border-color: var(--forest);
 }
 
 .field {
@@ -335,14 +478,14 @@ button, input, textarea, select {
 .progress {
   height: 8px;
   border-radius: 99px;
-  background: #eadfD2;
+  background: #dce6df;
   overflow: hidden;
 }
 
 .progress > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #c4512c, #e0a15a);
+  background: linear-gradient(90deg, #0b3b24, #15803d);
   transition: width 0.25s ease;
 }
 
@@ -357,9 +500,9 @@ button, input, textarea, select {
 }
 
 .plan.featured {
-  border-color: #c4512c;
-  background: linear-gradient(180deg, #fff7f1, #fff);
-  box-shadow: 0 10px 24px rgba(196, 81, 44, 0.12);
+  border-color: #15803d;
+  background: linear-gradient(180deg, #f3faf5, #fff);
+  box-shadow: 0 10px 24px rgba(21, 128, 61, 0.12);
 }
 
 .badge {
@@ -375,7 +518,7 @@ button, input, textarea, select {
 }
 
 .tg {
-  background: #dceccf;
+  background: #e7f5ec;
   border-radius: 18px 18px 18px 6px;
   padding: 10px 12px;
   white-space: pre-wrap;
@@ -403,6 +546,10 @@ button, input, textarea, select {
 
   .tariff-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .delivery-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

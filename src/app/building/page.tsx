@@ -33,7 +33,7 @@ export default function BuildingPage() {
     <main className="site">
       <section className="card mx-auto max-w-xl p-6 text-center">
         <div className="mx-auto mb-4 h-14 w-14 animate-pulse rounded-full bg-[var(--accent)]" />
-        <h1 className="serif text-[32px] leading-tight">Собираем меню</h1>
+        <h1 className="serif text-[32px] leading-tight">Собираем рацион</h1>
         {error ? <p className="mt-4 font-bold text-[var(--danger)]">{error}</p> : null}
       </section>
     </main>

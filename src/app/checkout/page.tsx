@@ -11,6 +11,7 @@ import { addMonths, formatDateRu, formatRub, isEmail } from "@/lib/format";
 export default function CheckoutPage() {
   const router = useRouter();
   const [plan, setPlan] = useState<PlanId>("quarter");
+  const [trial, setTrial] = useState(true);
   const [email, setEmail] = useState("");
   const [offer, setOffer] = useState(false);
   const [privacy, setPrivacy] = useState(false);
@@ -33,6 +34,7 @@ export default function CheckoutPage() {
       email,
       offerAccepted: offer,
       privacyAccepted: privacy,
+      trial,
       outcome: failMode ? "fail" : "success",
     });
     setBusy(false);
@@ -52,7 +54,13 @@ export default function CheckoutPage() {
       </div>
       <section className="card mt-5 max-w-xl p-5">
         <div className="text-sm font-bold">К оплате</div>
-        <div className="money serif text-[36px]">{formatRub(config.prices[plan])}</div>
+        <div className="money serif text-[36px]">{formatRub(trial ? config.trial.price : config.prices[plan])}</div>
+        <label className="mt-3 flex gap-2 text-sm">
+          <input type="checkbox" checked={trial} onChange={(e) => setTrial(e.target.checked)} />
+          <span>
+            Начать с пробных {config.trial.days} дней за {formatRub(config.trial.price)}. Потом {formatRub(config.prices[plan])} за {config.plans[plan].periodLabel}. Отмена в 1 клик.
+          </span>
+        </label>
         <label className="mt-3 block text-sm font-bold">Email</label>
         <input type="email" inputMode="email" autoComplete="email" className="field mt-1" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.ru" />
         <label className="mt-3 flex gap-2 text-sm">
@@ -76,7 +84,7 @@ export default function CheckoutPage() {
         </label>
         {error ? <p className="mt-2 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
         <button type="button" className="btn mt-4 w-full" disabled={!canPay || busy} onClick={pay}>
-          {busy ? "Оплата…" : `Оплатить ${formatRub(config.prices[plan])}`}
+          {busy ? "Оплата…" : `Оплатить ${formatRub(trial ? config.trial.price : config.prices[plan])}`}
         </button>
       </section>
 
@@ -86,8 +94,9 @@ export default function CheckoutPage() {
             <h2 className="serif text-[26px]">Правила подписки</h2>
             <ul className="mt-3 grid gap-2 text-sm">
               <li>Период: {config.plans[plan].periodLabel}</li>
-              <li>Сейчас: {formatRub(config.prices[plan])}</li>
-              <li>Дальше та же сумма за тот же период</li>
+              <li>Сейчас: {formatRub(trial ? config.trial.price : config.prices[plan])}</li>
+              <li>{trial ? `Через ${config.trial.days} дня — ${formatRub(config.prices[plan])} за ${config.plans[plan].periodLabel}` : "Дальше та же сумма за тот же период"}</li>
+              <li>Отменить можно в 1 клик в кабинете</li>
               <li>Следующее списание: {formatDateRu(nextCharge)}</li>
               <li>Отключить можно в кабинете</li>
               <li>

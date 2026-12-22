@@ -3,6 +3,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/BrandMark";
 import { config } from "@/config";
 import { getSessionPayload } from "@/lib/client-store";
 
@@ -44,8 +45,9 @@ export function BrandBar({ href = "/" }: { href?: string }) {
 
   return (
     <header className="site-header">
-      <Link href={href} className="site-brand serif font-semibold tracking-tight no-underline">
-        {config.brandName}
+      <Link href={href} className="site-brand no-underline">
+        <BrandMark size={40} />
+        <span className="serif font-semibold tracking-tight">{config.brandName}</span>
       </Link>
       <nav className="site-nav" aria-label="Основная навигация">
         <Link href="/#how-it-works" onClick={scrollToSection("how-it-works")}>
@@ -55,7 +57,7 @@ export function BrandBar({ href = "/" }: { href?: string }) {
         <Link href="/#pricing" onClick={scrollToSection("pricing")}>
           Тарифы
         </Link>
-        <Link href="/bot/">Telegram-бот</Link>
+        <Link href="/bot/">Бот</Link>
         {hasSaved ? (
           <Link href="/result/" className="plan-pill">
             Мой план

@@ -35,7 +35,7 @@ export function Plans({
               {"badge" in plan && plan.badge ? <span className="badge">{plan.badge}</span> : null}
             </div>
             <div className="money serif mt-3 text-[28px] leading-none">{PRICE_LABEL[id]}</div>
-            {id !== "month" ? <p className="muted mt-2 text-sm">{plan.hint}</p> : null}
+            {id !== "month" ? <p className="muted mt-2 text-sm">{plan.hint}</p> : <p className="muted mt-2 text-sm">После пробных 3 дней</p>}
           </button>
         );
       })}
