@@ -78,10 +78,13 @@ export default function CheckoutPage() {
         <button type="button" className="btn btn-secondary mt-3 w-full" onClick={() => setRules(true)}>
           Правила подписки
         </button>
-        <label className="mt-3 flex gap-2 text-sm text-[var(--muted)]">
-          <input type="checkbox" checked={failMode} onChange={(e) => setFailMode(e.target.checked)} />
-          Тест: неуспешная оплата
-        </label>
+        <details className="mt-3 text-sm text-[var(--muted)]">
+          <summary>Проверка оплаты</summary>
+          <label className="mt-2 flex gap-2">
+            <input type="checkbox" checked={failMode} onChange={(e) => setFailMode(e.target.checked)} />
+            Тест: неуспешная оплата
+          </label>
+        </details>
         {error ? <p className="mt-2 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
         <button type="button" className="btn mt-4 w-full" disabled={!canPay || busy} onClick={pay}>
           {busy ? "Оплата…" : `Оплатить ${formatRub(trial ? config.trial.price : config.prices[plan])}`}

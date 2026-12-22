@@ -2,7 +2,7 @@ import { getStore } from "@/config";
 import { formatRub } from "./format";
 import { MODE_MAP } from "./modes";
 import { dietFilterLabels, selectedDietFilters } from "./filters";
-import type { GeneratedMenu, QuizAnswers } from "./types";
+import { DIET_FILTERS, type GeneratedMenu, type QuizAnswers } from "./types";
 
 const MODE_LOGIC: Record<QuizAnswers["mode"], string> = {
   family: "семейные порции и привычные домашние блюда",
@@ -19,13 +19,19 @@ export function menuIntro(quiz: QuizAnswers | null | undefined, menu: GeneratedM
   const people = (quiz?.adults ?? menu.adults) + (quiz?.children ?? menu.children);
   const store = getStore(quiz?.store ?? menu.store);
   const filters = quiz ? dietFilterLabels(selectedDietFilters(quiz)) : [];
-  const extraExclusions = (quiz?.exclusions ?? []).filter(
-    (item) => !filters.some((label) => label.toLowerCase().includes(item.toLowerCase()) || item.toLowerCase().includes(label.toLowerCase().split(" ")[0])),
+  const covered = new Set(
+    (quiz ? selectedDietFilters(quiz) : []).flatMap((id) => {
+      const filter = DIET_FILTERS.find((item) => item.id === id);
+      return filter ? [filter.label.toLowerCase(), ...filter.exclusions.map((item) => item.toLowerCase())] : [];
+    }),
   );
+  const extraExclusions = (quiz?.exclusions ?? []).filter((item) => !covered.has(item.toLowerCase()));
   const peopleLabel = people === 1 ? "1 человека" : `${people} человек`;
   const first = `«${MODE_MAP[mode].title}» · ${peopleLabel} · ${formatRub(menu.budget)} · ${store.title}`;
+  const logic = MODE_LOGIC[mode];
+  const logicText = `${logic.charAt(0).toUpperCase()}${logic.slice(1)}`;
   if (!filters.length && !extraExclusions.length) {
-    return `${first}. ${MODE_LOGIC[mode]}.`;
+    return `${first}. ${logicText}.`;
   }
   const skipped = [...filters, ...extraExclusions].slice(0, 4).join(", ");
   return `${first}. Без: ${skipped}.`;

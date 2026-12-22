@@ -55,6 +55,11 @@ label a,
   text-underline-offset: 2px;
 }
 
+.card a.btn,
+.delivery-card a {
+  text-decoration: none;
+}
+
 button, input, textarea, select {
   font: inherit;
 }
@@ -787,7 +792,11 @@ button, input, textarea, select {
 }
 
 .site-app {
-  padding-bottom: 96px;
+  padding-bottom: 108px;
+}
+
+.app-stack {
+  padding-bottom: 12px;
 }
 
 .app-home-head h1 {

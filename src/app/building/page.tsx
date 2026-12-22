@@ -47,7 +47,7 @@ export default function BuildingPage() {
     <main className="site">
       <section className="card mx-auto max-w-xl p-6">
         <h1 className="serif text-center text-[32px] leading-tight">Собираем рацион</h1>
-        <ol className="gen-steps mt-5">
+        <ol className="gen-steps mt-6">
           {STEPS.map((label, index) => {
             const done = step > index;
             const active = step === index;
