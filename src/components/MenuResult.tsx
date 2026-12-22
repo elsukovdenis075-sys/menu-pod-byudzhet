@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { getStore, type StoreId } from "@/config";
-import { MacrosBar } from "@/components/MacrosBar";
+import { DishPhoto } from "@/components/DishPhoto";
+import { RecipeModal } from "@/components/RecipeModal";
 import { SavingsBanner } from "@/components/SavingsBanner";
 import { StorePicker } from "@/components/StorePicker";
 import { menuPantryOptions } from "@/lib/engine/pantry";
 import { formatRub } from "@/lib/format";
 import { menuIntro } from "@/lib/intro";
-import { MEAL_TITLES, type GeneratedMenu, type MealId, type QuizAnswers } from "@/lib/types";
+import { MEAL_TITLES, type GeneratedMenu, type MealId, type MenuDish, type QuizAnswers } from "@/lib/types";
 import { ShoppingList } from "./ShoppingList";
 
 const DAY_SHORT = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
@@ -39,7 +40,7 @@ export function MenuResult({
   onStore?: (store: StoreId) => Promise<void>;
   onPantry?: (pantry: string[]) => Promise<void>;
 }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [recipe, setRecipe] = useState<{ dish: MenuDish; dayName: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [storeBusy, setStoreBusy] = useState(false);
   const [rebuildBusy, setRebuildBusy] = useState(false);
@@ -208,54 +209,43 @@ export function MenuResult({
           </div>
 
           {selectedDay ? (
-            <section className="card p-4">
-              <h2 className="serif text-[24px]">{selectedDay.dayName}</h2>
-              {menu.showKbju ? (
-                <p className="muted mt-1 text-sm">
-                  {dayMacro(menu, selectedDay.dayIndex, "kcal")} ккал · Б {dayMacro(menu, selectedDay.dayIndex, "protein")}
-                </p>
-              ) : null}
-              <div className="mt-3 grid gap-3">
+            <section className="day-board">
+              <div className="day-board-head">
+                <h2 className="serif text-[24px]">{selectedDay.dayName}</h2>
+                {menu.showKbju ? (
+                  <p className="muted text-sm">
+                    {dayMacro(menu, selectedDay.dayIndex, "kcal")} ккал · Б {dayMacro(menu, selectedDay.dayIndex, "protein")}
+                  </p>
+                ) : null}
+              </div>
+              <div className="dish-stack">
                 {selectedDay.dishes.map((dish) => {
                   const key = `${selectedDay.dayIndex}-${dish.meal}`;
-                  const expanded = open === key;
                   return (
-                    <article key={key} className="rounded-2xl border border-[var(--line)] bg-white p-3">
-                      <div className="meal-row">
-                        <button type="button" className="text-left" onClick={() => setOpen(expanded ? null : key)}>
-                          <div className="text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">
-                            {MEAL_TITLES[dish.meal]}
-                          </div>
-                          <div className="text-lg font-extrabold">{dish.name}</div>
-                          <div className="muted text-sm">{dish.minutes} мин · нажмите, чтобы открыть рецепт</div>
-                        </button>
-                        <button
-                          type="button"
-                          className="meal-swap-btn"
-                          disabled={busy === key}
-                          aria-label={`Заменить блюдо ${dish.name}`}
-                          onClick={() => swapDish(selectedDay.dayIndex, dish.meal)}
-                        >
-                          {busy === key ? "…" : "✕ Заменить"}
-                        </button>
-                      </div>
-                      {expanded ? (
-                        <div className="mt-3 text-sm">
-                          <MacrosBar kcal={dish.kcal} protein={dish.protein} fat={dish.fat} carbs={dish.carbs} />
-                          <ul className="mt-3 grid gap-1">
-                            {dish.ingredients.map((item) => (
-                              <li key={item.productId}>
-                                {item.name} — {item.displayQty}
-                              </li>
-                            ))}
-                          </ul>
-                          <ol className="recipe-steps">
-                            {dish.steps.map((step) => (
-                              <li key={step}>{step}</li>
-                            ))}
-                          </ol>
-                        </div>
-                      ) : null}
+                    <article key={key} className="dish-card">
+                      <button
+                        type="button"
+                        className="dish-card-main"
+                        onClick={() => setRecipe({ dish, dayName: selectedDay.dayName })}
+                      >
+                        <DishPhoto name={dish.name} groups={dish.baseGroups} />
+                        <span>
+                          <span className="dish-meal">{MEAL_TITLES[dish.meal]}</span>
+                          <strong>{dish.name}</strong>
+                          <small>
+                            {dish.minutes} мин · {dish.kcal} ккал
+                          </small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="meal-swap-btn"
+                        disabled={busy === key}
+                        aria-label={`Заменить блюдо ${dish.name}`}
+                        onClick={() => swapDish(selectedDay.dayIndex, dish.meal)}
+                      >
+                        {busy === key ? "…" : "✕"}
+                      </button>
                     </article>
                   );
                 })}
@@ -268,6 +258,7 @@ export function MenuResult({
           </div>
         </div>
       </div>
+      {recipe ? <RecipeModal dish={recipe.dish} dayName={recipe.dayName} onClose={() => setRecipe(null)} /> : null}
     </>
   );
 }

@@ -24,7 +24,7 @@ export function SavingsBanner({ menu }: { menu: GeneratedMenu }) {
         ) : (
           <>
             {" "}
-            · Экономия {formatRub(totalSaved)} ({formatPercent(percent)})
+            · <span className="savings-badge">Экономия {formatRub(totalSaved)} · {formatPercent(percent)}</span>
           </>
         )}
       </p>

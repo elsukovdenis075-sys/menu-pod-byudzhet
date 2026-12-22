@@ -97,6 +97,10 @@ function baseQuiz(): QuizAnswers {
     weightGoal: "",
     budget: 0,
     store: "pyaterochka",
+    likedRecipeIds: [],
+    dislikedRecipeIds: [],
+    likedGroups: [],
+    dislikedGroups: [],
   };
 }
 

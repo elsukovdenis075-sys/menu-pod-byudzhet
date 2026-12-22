@@ -23,10 +23,10 @@ export function menuIntro(quiz: QuizAnswers | null | undefined, menu: GeneratedM
     (item) => !filters.some((label) => label.toLowerCase().includes(item.toLowerCase()) || item.toLowerCase().includes(label.toLowerCase().split(" ")[0])),
   );
   const peopleLabel = people === 1 ? "1 человека" : `${people} человек`;
-  const first = `Собрали «${MODE_MAP[mode].title}» на ${peopleLabel} в пределах ${formatRub(menu.budget)} в магазине «${store.title}»: ${MODE_LOGIC[mode]}.`;
+  const first = `«${MODE_MAP[mode].title}» · ${peopleLabel} · ${formatRub(menu.budget)} · ${store.title}`;
   if (!filters.length && !extraExclusions.length) {
-    return `${first} Список покупок уже подогнан под эту сумму.`;
+    return `${first}. ${MODE_LOGIC[mode]}.`;
   }
   const skipped = [...filters, ...extraExclusions].slice(0, 4).join(", ");
-  return `${first} Исключили: ${skipped} — такие продукты в блюда не попали, а каждый приём пищи остался на месте.`;
+  return `${first}. Без: ${skipped}.`;
 }

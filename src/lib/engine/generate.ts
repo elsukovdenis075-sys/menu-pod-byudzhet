@@ -92,7 +92,7 @@ function blockedAllergens(quiz: QuizAnswers): Set<string> {
 export function eligibleRecipes(quiz: QuizAnswers, meal?: MealId): Recipe[] {
   const allergens = blockedAllergens(quiz);
   const needles = expandNeedles([...quiz.exclusions, quiz.allergyCustom]);
-  return RECIPES.filter((recipe) => {
+  const base = RECIPES.filter((recipe) => {
     if (meal && !recipe.meals.includes(meal)) return false;
     if (!recipe.modes.includes(quiz.mode)) return false;
     if (quiz.mode === "student" && recipe.minutes > 25) return false;
@@ -104,8 +104,13 @@ export function eligibleRecipes(quiz: QuizAnswers, meal?: MealId): Recipe[] {
     const products = recipe.ingredients.map((item) => getProduct(item.productId));
     if (products.some((product) => product.allergens.some((item) => allergens.has(item)))) return false;
     if (recipeBlockedByExclusions(recipe, products, needles)) return false;
+    if ((quiz.dislikedRecipeIds ?? []).includes(recipe.id)) return false;
     return true;
   });
+  const withoutDislikedGroups = base.filter(
+    (recipe) => !(recipe.baseGroups ?? []).some((group) => (quiz.dislikedGroups ?? []).includes(group)),
+  );
+  return withoutDislikedGroups.length ? withoutDislikedGroups : base;
 }
 
 function pantryScore(recipe: Recipe, pantryIds: Set<string>): number {
@@ -274,6 +279,8 @@ function pickRecipe(
     if (quiz.mode === "senior") score += recipe.gentle ? 5 : 0;
     if (quiz.mode === "gourmet") score += recipe.pleasant ? 5 : 0;
     if (quiz.mode === "holiday") score += recipe.pleasant ? 4 : 0;
+    if ((quiz.likedRecipeIds ?? []).includes(recipe.id)) score += 14;
+    if ((recipe.baseGroups ?? []).some((group) => (quiz.likedGroups ?? []).includes(group))) score += 7;
     if (mode === "tasty" && quiz.mode === "family") score += recipe.pleasant ? 8 : 0;
     if (mode === "balance" && quiz.mode === "family") score += recipe.pleasant ? 1.5 : 0;
     if (mode !== "cheap" && quiz.mode !== "economy") score += Math.min(6, cost / 80);
@@ -682,6 +689,10 @@ function normalizeQuiz(quiz: QuizAnswers): QuizAnswers {
     ...quiz,
     mode: isMenuMode(quiz.mode) ? quiz.mode : "family",
     store: isStoreId(quiz.store) ? quiz.store : "pyaterochka",
+    likedRecipeIds: quiz.likedRecipeIds ?? [],
+    dislikedRecipeIds: quiz.dislikedRecipeIds ?? [],
+    likedGroups: quiz.likedGroups ?? [],
+    dislikedGroups: quiz.dislikedGroups ?? [],
   };
 }
 
@@ -755,6 +766,9 @@ export function replaceDish(
       const gentleBonus = quiz.mode === "senior" && recipe.gentle ? 16 : 0;
       const gourmetBonus = quiz.mode === "gourmet" && recipe.pleasant ? 12 : 0;
       const holidayBonus = quiz.mode === "holiday" && recipe.pleasant ? 10 : 0;
+      const tasteBonus =
+        ((quiz.likedRecipeIds ?? []).includes(recipe.id) ? 40 : 0) +
+        ((recipe.baseGroups ?? []).some((group) => (quiz.likedGroups ?? []).includes(group)) ? 16 : 0);
       const cheapBonus = quiz.mode === "economy" ? Math.max(0, 30 - shopping.total / 80) : 0;
       const varietyBonus = recipe.name === current.name ? -40 : 12;
       return {
@@ -765,7 +779,8 @@ export function replaceDish(
           unusedBonus +
           pleasantBonus +
           gourmetBonus +
-          holidayBonus -
+          holidayBonus +
+          tasteBonus -
           collisionPenalty +
           proteinBonus +
           speedBonus +

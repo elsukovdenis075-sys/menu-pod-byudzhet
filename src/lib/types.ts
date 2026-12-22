@@ -72,6 +72,10 @@ export type QuizAnswers = {
   weightGoal: string;
   budget: number;
   store: StoreId;
+  likedRecipeIds: string[];
+  dislikedRecipeIds: string[];
+  likedGroups: string[];
+  dislikedGroups: string[];
 };
 
 export type Product = {
@@ -238,7 +242,7 @@ export type SessionRecord = {
 
 export const DEPARTMENT_TITLES: Record<DepartmentId, string> = {
   vegetables: "Овощи и фрукты",
-  dairy: "Молочное",
+  dairy: "Молочка и яйца",
   meat: "Мясо и рыба",
   grocery: "Бакалея",
   bread: "Хлеб",

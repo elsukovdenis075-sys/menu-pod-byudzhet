@@ -39,4 +39,8 @@ export const DEMO_QUIZ: QuizAnswers = {
   weightGoal: "нет",
   budget: 7000,
   store: "chizhik",
+  likedRecipeIds: [],
+  dislikedRecipeIds: [],
+  likedGroups: [],
+  dislikedGroups: [],
 };
