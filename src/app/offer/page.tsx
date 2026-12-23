@@ -34,7 +34,7 @@ export default function OfferPage() {
       </p>
       <p>
         До оплаты можно пройти анкету и посмотреть результат. Полный доступ к сохранению меню, кабинету, обновлениям и
-        выдаче в Telegram и MAX открывается после оплаты выбранного тарифа или пробного периода.
+        выдаче в Telegram и MAX открывается после оплаты выбранного тарифа.
       </p>
 
       <h2>3. Тарифы</h2>
@@ -48,9 +48,6 @@ export default function OfferPage() {
         </li>
         <li>
           {config.plans.year.title}: {formatRub(config.prices.year)} за {config.plans.year.periodLabel}
-        </li>
-        <li>
-          Пробный период: {formatRub(config.trial.price)} за первые {config.trial.days} дня, затем выбранный тариф. Отмена в 1 клик.
         </li>
       </ul>
       <p>Исполнитель может изменить цены для новых оплат. Уже оплаченный период действует на условиях, принятых при оплате.</p>

@@ -1,10 +1,10 @@
-import { config, isStoreId, type PlanId, type StoreId } from "@/config";
+import { config, getPromo, isStoreId, type PlanId, type StoreId } from "@/config";
 import { generateLandingCase, isLandingCaseId } from "@/lib/cases";
 import { DEMO_QUIZ } from "@/lib/demo";
 import { generateMenu, replaceDish, repriceMenu } from "@/lib/engine/generate";
 import { matchingPantry } from "@/lib/engine/pantry";
 import { menuDishIds, readWeekHistory, recentDishIds, rememberGeneratedWeek } from "@/lib/week-history";
-import { addDays, addMonths, isEmail } from "@/lib/format";
+import { addMonths, isEmail } from "@/lib/format";
 import { validateQuiz } from "@/lib/quiz";
 import type { GeneratedMenu, MealId, QuizAnswers, SessionRecord } from "@/lib/types";
 
@@ -173,24 +173,31 @@ export function generateClientMenu(input: { quiz?: unknown; cheaper?: boolean; r
   if (!parsed.ok) return { ok: false, error: parsed.error, status: 400 };
 
   const existing = currentMenu(state);
-  if (input.rebuild && !state.session.paid) {
-    return { ok: false, error: "Новую неделю можно собрать после оплаты. Первый полный результат уже открыт.", status: 402 };
-  }
-  if (!state.session.paid && state.session.freeGenerationsUsed >= 1 && existing && !input.cheaper && !input.quiz) {
+  if (!state.session.paid && state.session.freeGenerationsUsed >= 1 && existing && !input.cheaper && !input.quiz && !input.rebuild) {
     writeState({ ...state, session: { ...state.session, quiz: parsed.quiz } });
     return { ok: true, menu: existing, reused: true };
   }
 
-  const demoSeed = JSON.stringify(parsed.quiz) === JSON.stringify(DEMO_QUIZ) ? "demo-acceptance-v1" : null;
+  const demoSeed = !input.rebuild && JSON.stringify(parsed.quiz) === JSON.stringify(DEMO_QUIZ) ? "demo-acceptance-v1" : null;
   const history = readWeekHistory();
   const bumpOffset = Boolean(input.rebuild || input.cheaper || existing);
   const weekOffset = bumpOffset ? history.weekOffset + 1 : history.weekOffset;
-  const menu = generateMenu(parsed.quiz, {
+  const currentIds = existing ? menuDishIds(existing.days) : [];
+  const recentIds = [...new Set([...recentDishIds(history), ...currentIds])];
+  let menu = generateMenu(parsed.quiz, {
     cheaper: Boolean(input.cheaper),
-    seed: demoSeed ?? `${state.session.id}:${calendarSafeNow()}`,
-    recentIds: recentDishIds(history),
+    seed: demoSeed ?? `${state.session.id}:${calendarSafeNow()}:${weekOffset}:${input.rebuild ? "rebuild" : "build"}`,
+    recentIds,
     weekOffset,
   });
+  if (input.rebuild && existing && sameDishSet(menu, existing)) {
+    menu = generateMenu(parsed.quiz, {
+      cheaper: Boolean(input.cheaper),
+      seed: `${state.session.id}:${calendarSafeNow()}:${weekOffset}:rebuild-retry`,
+      recentIds: [...recentIds, ...menuDishIds(menu.days)],
+      weekOffset: weekOffset + 1,
+    });
+  }
   rememberGeneratedWeek(menuDishIds(menu.days), bumpOffset);
   writeState(
     saveMenu(
@@ -211,6 +218,12 @@ export function generateClientMenu(input: { quiz?: unknown; cheaper?: boolean; r
 
 function calendarSafeNow() {
   return Date.now();
+}
+
+function sameDishSet(left: GeneratedMenu, right: GeneratedMenu): boolean {
+  const a = menuDishIds(left.days).join("|");
+  const b = menuDishIds(right.days).join("|");
+  return a === b;
 }
 
 export function replaceClientDish(dayIndex: number, meal: MealId): { ok: true; menu: GeneratedMenu } | { ok: false; error: string } {
@@ -268,13 +281,16 @@ export function payClient(input: {
   email: string;
   offerAccepted: boolean;
   privacyAccepted: boolean;
-  trial?: boolean;
+  promo?: string;
   outcome: "success" | "fail";
 }): { ok: true; botToken: string } | { ok: false; error: string; message?: string } {
   if (!(input.plan in config.prices)) return { ok: false, error: "Выберите тариф." };
   if (!isEmail(input.email)) return { ok: false, error: "Укажите корректный email для чека." };
   if (!input.offerAccepted || !input.privacyAccepted) {
     return { ok: false, error: "Нужно принять оферту и согласие на обработку данных." };
+  }
+  if (input.promo && !getPromo(input.promo)) {
+    return { ok: false, error: "Промокод не найден." };
   }
 
   const state = readState();
@@ -293,9 +309,7 @@ export function payClient(input: {
       plan: input.plan,
       subscriptionStatus: "active",
       subscriptionStartedAt: new Date().toISOString(),
-      nextChargeAt: input.trial
-        ? addDays(new Date().toISOString(), config.trial.days)
-        : addMonths(new Date().toISOString(), config.plans[input.plan].months),
+      nextChargeAt: addMonths(new Date().toISOString(), config.plans[input.plan].months),
     },
   });
   return { ok: true, botToken: state.session.botToken };

@@ -1,22 +1,26 @@
 "use client";
 
-import { config, type PlanId } from "@/config";
+import { config, discountedPrice, getPromo, type PlanId } from "@/config";
 import { formatRub } from "@/lib/format";
 
-const PRICE_LABEL: Record<PlanId, string> = {
-  month: `${formatRub(config.prices.month)} / мес`,
-  quarter: `${formatRub(config.prices.quarter)} / 3 мес`,
-  year: `${formatRub(config.prices.year)} / год`,
-};
+function priceLabel(plan: PlanId, promo: string) {
+  const price = discountedPrice(plan, promo);
+  if (plan === "month") return `${formatRub(price)} / мес`;
+  if (plan === "quarter") return `${formatRub(price)} / 3 мес`;
+  return `${formatRub(price)} / год`;
+}
 
 export function Plans({
   value,
   onChange,
+  promo = "",
 }: {
   value: PlanId;
   onChange: (plan: PlanId) => void;
+  promo?: string;
 }) {
   const order: PlanId[] = ["month", "quarter", "year"];
+  const applied = getPromo(promo);
 
   return (
     <div className="tariff-grid">
@@ -34,8 +38,17 @@ export function Plans({
               <div className="text-lg font-extrabold">{plan.title}</div>
               {"badge" in plan && plan.badge ? <span className="badge">{plan.badge}</span> : null}
             </div>
-            <div className="money serif mt-3 text-[28px] leading-none">{PRICE_LABEL[id]}</div>
-            {id !== "month" ? <p className="muted mt-2 text-sm">{plan.hint}</p> : <p className="muted mt-2 text-sm">После пробных 3 дней</p>}
+            <div className="money serif mt-3 text-[28px] leading-none">{priceLabel(id, promo)}</div>
+            {applied ? (
+              <p className="muted mt-2 text-sm">
+                <s>{formatRub(config.prices[id])}</s> · {applied.label}
+              </p>
+            ) : id !== "month" ? (
+              <p className="muted mt-2 text-sm">{plan.hint}</p>
+            ) : (
+              <p className="muted mt-2 text-sm">Оплата сразу за месяц</p>
+            )}
+            <p className="plan-savings mt-3">{plan.savings}</p>
           </button>
         );
       })}

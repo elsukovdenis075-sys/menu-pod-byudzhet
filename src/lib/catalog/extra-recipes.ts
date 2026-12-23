@@ -61,8 +61,8 @@ export const EXTRA_RECIPES: ExtraDraft[] = [
   },
   {
     id: "buckwheat-water",
-    name: "Гречка на воде с маслом",
-    description: "Простой завтрак из крупы, без молока.",
+    name: "Гречневая каша со сливочным маслом",
+    description: "Рассыпчатая гречка со сливочным маслом на завтрак.",
     meals: ["breakfast"],
     minutes: 20,
     equipment: ["stove"],

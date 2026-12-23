@@ -345,7 +345,7 @@ export const HOLIDAY_RECIPES: HolidayDraft[] = [
   },
   {
     id: "holiday-oats-water-mandarin",
-    name: "Овсянка на воде с мандарином",
+    name: "Овсянка с мандарином и мёдом",
     description: "Завтрак без молока и без лишней сладости.",
     meals: ["breakfast"],
     minutes: 12,

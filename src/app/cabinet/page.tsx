@@ -76,7 +76,10 @@ export default function CabinetPage() {
     if (data.ok) {
       setMenu(data.menu);
       setChecks({});
-    } else setError(data.error);
+      return true;
+    }
+    setError(data.error);
+    return false;
   }
 
   async function subscription(action: "cancel" | "resume") {

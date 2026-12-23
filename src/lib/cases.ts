@@ -3,7 +3,7 @@ import { generateMenu } from "./engine/generate";
 import { quizForMode } from "./modes";
 import type { GeneratedMenu, MenuModeId, QuizAnswers } from "./types";
 
-export type LandingCaseId = "family" | "student" | "athlete" | "senior" | "economy";
+export type LandingCaseId = "family" | "student" | "athlete" | "gourmet" | "holiday";
 
 export type LandingCase = {
   id: LandingCaseId;
@@ -40,20 +40,20 @@ export const LANDING_CASES: LandingCase[] = [
     seed: "case-athlete-v1",
   },
   {
-    id: "senior",
-    mode: "senior",
-    title: "Пенсионеры",
-    subtitle: "2 200 ₽ · мягкая кухня",
-    quiz: { ...quizForMode("senior"), budget: 2200, city: "Москва" },
-    seed: "case-senior-v1",
+    id: "gourmet",
+    mode: "gourmet",
+    title: "Как в ресторане",
+    subtitle: "11 000 ₽ · Перекрёсток",
+    quiz: { ...quizForMode("gourmet"), budget: 11000, city: "Москва" },
+    seed: "case-gourmet-v1",
   },
   {
-    id: "economy",
-    mode: "economy",
-    title: "Максимальная экономия",
-    subtitle: "1 800 ₽ · когда важен каждый рубль",
-    quiz: { ...quizForMode("economy"), budget: 1800, city: "Москва" },
-    seed: "case-economy-v1",
+    id: "holiday",
+    mode: "holiday",
+    title: "Новогодний стол",
+    subtitle: "7 500 ₽ · на 4 человек",
+    quiz: { ...quizForMode("holiday"), budget: 7500, city: "Москва" },
+    seed: "case-holiday-v1",
   },
 ];
 
@@ -103,9 +103,9 @@ export function getLandingCaseCards(): LandingCaseCard[] {
           ? `В среднем ${menu.avgProtein} г белка в день`
           : item.id === "student"
             ? "Быстрые блюда на одного"
-            : item.id === "economy"
-              ? "Сытно при минимальной цене порции"
-              : "Щадящие супы, каши и запеканки";
+            : item.id === "gourmet"
+              ? "Домашние блюда ресторанного уровня"
+              : "Праздничный стол без переплат";
     return {
       id: item.id,
       mode: item.mode,

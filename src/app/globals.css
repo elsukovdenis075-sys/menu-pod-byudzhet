@@ -151,6 +151,10 @@ button, input, textarea, select {
   line-height: 1.5;
 }
 
+.site-footer-inner {
+  max-width: 640px;
+}
+
 .site-footer p + p {
   margin-top: 8px;
 }
@@ -176,6 +180,18 @@ button, input, textarea, select {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
+}
+
+@media (min-width: 768px) {
+  .site-footer-inner {
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .site-footer-brand,
+  .site-footer-links {
+    justify-content: center;
+  }
 }
 
 .hero-grid,
@@ -271,14 +287,72 @@ button, input, textarea, select {
   cursor: pointer;
 }
 
-.trial-note {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: var(--leaf-soft);
+.plan-savings {
   color: var(--forest);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.promo-field {
+  display: grid;
+  gap: 8px;
+}
+
+.promo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.promo-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: #8a5b08;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  width: min(420px, calc(100% - 32px));
+  transform: translateX(-50%);
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--forest);
+  color: #fff;
   font-size: 14px;
-  line-height: 1.45;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.store-badge {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.store-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.store-tile-any {
+  border-style: dashed;
+}
+
+.bot-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .delivery-card {
@@ -618,6 +692,11 @@ button, input, textarea, select {
   border: 1px solid var(--line);
 }
 
+.btn-secondary:hover {
+  background: #f4fbf6;
+  color: var(--ink);
+}
+
 .btn-leaf {
   background: var(--forest);
 }
@@ -741,7 +820,7 @@ button, input, textarea, select {
   }
 
   .how-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .tariff-grid {
@@ -787,12 +866,12 @@ button, input, textarea, select {
   .shopping-mobile { display: none; }
 
   .how-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .site-app {
-  padding-bottom: 108px;
+  padding-bottom: 32px;
 }
 
 .app-stack {
@@ -886,8 +965,7 @@ button, input, textarea, select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.tile-grid-modes .select-tile:last-child,
-.tile-grid-filters .select-tile:last-child {
+.tile-grid-modes .select-tile:last-child {
   grid-column: 1 / -1;
 }
 
@@ -961,14 +1039,32 @@ button, input, textarea, select {
 }
 
 .how-tile h3 {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.how-tile p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.how-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--leaf-soft);
+  color: var(--forest);
   font-size: 15px;
   font-weight: 800;
 }
 
 .sticky-cta {
-  position: sticky;
-  bottom: 12px;
-  z-index: 5;
+  position: static;
 }
 
 .taste-trigger {
@@ -1408,12 +1504,36 @@ button, input, textarea, select {
   text-decoration: line-through;
 }
 
+@media (max-width: 767px) {
+  .site-app {
+    padding-bottom: 28px;
+  }
+
+  .sticky-cta {
+    position: static;
+    padding-top: 4px;
+  }
+}
+
 @media (min-width: 768px) {
   .sticky-cta {
     position: static;
   }
 
-  .tile-grid-modes,
+  .tile-grid-modes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tile-grid-modes .select-tile {
+    grid-column: span 2;
+  }
+
+  .tile-grid-modes .select-tile:nth-child(4),
+  .tile-grid-modes .select-tile:nth-child(5),
+  .tile-grid-modes .select-tile:last-child {
+    grid-column: span 3;
+  }
+
   .tile-grid-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

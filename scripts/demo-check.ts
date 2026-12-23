@@ -61,11 +61,11 @@ const modeReports = LANDING_CASES.filter((item) => item.id !== "family").map((it
     assert(generated.menu.showKbju, "Спортивный режим должен показывать КБЖУ");
     assert(generated.menu.avgProtein >= 70, `Спортсмену нужен высокий белок, получили ${generated.menu.avgProtein}`);
   }
-  if (item.mode === "senior") {
-    assert(dishes.every((dish) => !getRecipe(dish.recipeId).fried), "Щадящий режим не должен предлагать жареное");
+  if (item.mode === "gourmet") {
+    assert(generated.menu.days.every((day) => day.dishes.length === 3), "Ресторанный режим должен собрать завтрак, обед и ужин");
   }
-  if (item.mode === "economy") {
-    assert(generated.menu.pleasant.length === 0, "В максимальной экономии не должно быть блока вкусного апсейла");
+  if (item.mode === "holiday") {
+    assert(generated.quiz.adults === 4, "Новогодний кейс рассчитан на 4 человек");
   }
   const swap = replaceDish(generated.quiz, generated.menu, generated.menu.days[0].dayIndex, generated.menu.days[0].dishes[0].meal);
   assert(getRecipe(swap.days[0].dishes[0].recipeId).modes.includes(item.mode), `${item.id}: замена должна уважать режим`);

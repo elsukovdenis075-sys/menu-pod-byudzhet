@@ -10,22 +10,23 @@ type Draft = Omit<Recipe, "modes" | "proteinPerAdult" | "fatPerAdult" | "carbsPe
 export const MODE_RECIPES: Draft[] = [
   {
     id: "kettle-oats",
-    name: "Овсянка из чайника",
-    description: "Залил кипятком — и завтрак готов за несколько минут.",
+    name: "Овсянка с бананом и мёдом",
+    description: "Тёплая овсянка с бананом и ложкой мёда — обычный домашний завтрак.",
     meals: ["breakfast"],
     minutes: 8,
     equipment: ["kettle"],
     difficulty: "easy",
     allergens: ["gluten"],
-    modes: ["student", "economy"],
+    modes: ["student", "family"],
     gentle: true,
-    kcalPerAdult: 310,
+    kcalPerAdult: 390,
     ingredients: [
       { productId: "oats", qty: 60 },
-      { productId: "sugar", qty: 6 },
+      { productId: "banana", qty: 80 },
+      { productId: "honey", qty: 12 },
       { productId: "salt", qty: 1 },
     ],
-    steps: ["Залейте хлопья кипятком.", "Накройте и подождите 5 минут.", "Добавьте соль и сахар."],
+    steps: ["Залейте хлопья кипятком.", "Накройте и подождите 5 минут.", "Добавьте банан и мёд."],
   },
   {
     id: "microwave-eggs",
@@ -484,8 +485,8 @@ export const MODE_RECIPES: Draft[] = [
   },
   {
     id: "economy-oats-water",
-    name: "Овсянка на воде",
-    description: "Самый простой завтрак, когда важен каждый рубль.",
+    name: "Овсяная каша с яблоком",
+    description: "Простая овсянка с яблоком на каждый день.",
     meals: ["breakfast"],
     minutes: 12,
     equipment: ["kettle"],
@@ -496,10 +497,10 @@ export const MODE_RECIPES: Draft[] = [
     kcalPerAdult: 260,
     ingredients: [
       { productId: "oats", qty: 60 },
+      { productId: "apple", qty: 80 },
       { productId: "salt", qty: 1 },
-      { productId: "sugar", qty: 5 },
     ],
-    steps: ["Сварите хлопья на воде или залейте кипятком.", "Посолите и добавьте сахар."],
+    steps: ["Сварите хлопья на воде или залейте кипятком.", "Посолите и добавьте ломтики яблока."],
   },
   {
     id: "economy-pasta-butter",

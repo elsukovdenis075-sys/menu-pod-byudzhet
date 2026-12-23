@@ -66,14 +66,17 @@ function ResultPageInner() {
   }
 
   async function rebuild() {
+    const previous = menu?.days.flatMap((day) => day.dishes.map((dish) => dish.recipeId)).join("|");
     const data = generateClientMenu({ rebuild: true });
     if (data.ok) {
       setMenu(data.menu);
       setChecks({});
       setError("");
-    } else {
-      setError(data.error);
+      const next = data.menu.days.flatMap((day) => day.dishes.map((dish) => dish.recipeId)).join("|");
+      return previous !== next;
     }
+    setError(data.error);
+    return false;
   }
 
   async function changeStore(store: StoreId) {

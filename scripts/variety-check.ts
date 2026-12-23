@@ -38,7 +38,7 @@ for (const recipe of RECIPES) {
   assert(timeHint.test(blob), `${recipe.id}: в шагах нет времени, объёма или температуры`);
 }
 
-const modes: MenuModeId[] = ["family", "student", "athlete", "senior", "economy", "gourmet", "holiday"];
+const modes: MenuModeId[] = ["family", "student", "athlete", "gourmet", "holiday"];
 const weekReports: Record<string, string[][]> = {};
 
 for (const mode of modes) {
@@ -120,6 +120,27 @@ assert(
     }),
   ),
   "Исключения по молочке, грибам и свинине должны убирать такие блюда",
+);
+
+const extraExcluded = generateMenu(
+  {
+    ...quizForMode("family"),
+    hasAllergies: true,
+    allergies: ["eggs", "soy"],
+    exclusions: ["курица", "говядина", "лук", "чеснок", "лимон", "мандарин", "мёд", "помидор", "томат"],
+  },
+  { seed: "exclude-extra-check", menuId: "exclude-extra-check" },
+);
+assert(extraExcluded.days.every((day) => day.dishes.length === 3), "После расширенных исключений каждый приём пищи должен остаться заполненным");
+assert(
+  extraExcluded.days.every((day) =>
+    day.dishes.every((dish) => {
+      const recipe = RECIPES.find((item) => item.id === dish.recipeId);
+      const blocked = new Set(["eggs", "chicken", "thighs", "liver", "beef", "onion", "garlic", "lemon", "mandarin", "honey", "soy_sauce", "tomato", "tomato_paste", "mayo"]);
+      return recipe && !recipe.allergens.includes("eggs") && !recipe.allergens.includes("soy") && !recipe.ingredients.some((item) => blocked.has(item.productId));
+    }),
+  ),
+  "Расширенные исключения должны убирать яйца, курицу, говядину, лук, чеснок, цитрусовые, мёд, сою и томаты",
 );
 
 assert(config.stores.length === 16, `Ожидали 16 магазинов, получили ${config.stores.length}`);

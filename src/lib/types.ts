@@ -325,7 +325,15 @@ export type DietFilterId =
   | "nuts"
   | "gluten"
   | "mushrooms"
-  | "spicy";
+  | "spicy"
+  | "eggs"
+  | "chicken"
+  | "beef"
+  | "onion_garlic"
+  | "citrus"
+  | "honey"
+  | "soy"
+  | "tomato";
 
 export const DIET_FILTERS: {
   id: DietFilterId;
@@ -340,6 +348,14 @@ export const DIET_FILTERS: {
   { id: "gluten", label: "Глютен", allergens: ["gluten"], exclusions: ["глютен"] },
   { id: "mushrooms", label: "Грибы", allergens: [], exclusions: ["грибы", "шампиньоны"] },
   { id: "spicy", label: "Острое", allergens: [], exclusions: ["острое"] },
+  { id: "eggs", label: "Яйца", allergens: ["eggs"], exclusions: ["яйца", "яйцо", "майонез"] },
+  { id: "chicken", label: "Курица", allergens: [], exclusions: ["курица", "куриное", "бёдра", "бедра", "печень"] },
+  { id: "beef", label: "Говядина", allergens: [], exclusions: ["говядина"] },
+  { id: "onion_garlic", label: "Лук и чеснок", allergens: [], exclusions: ["лук", "чеснок"] },
+  { id: "citrus", label: "Цитрусовые", allergens: [], exclusions: ["лимон", "мандарин", "цитрус"] },
+  { id: "honey", label: "Мёд", allergens: [], exclusions: ["мёд", "мед"] },
+  { id: "soy", label: "Соя", allergens: ["soy"], exclusions: ["соя", "соевый"] },
+  { id: "tomato", label: "Томаты", allergens: [], exclusions: ["помидор", "томат", "помидоры"] },
 ];
 
 export const RU_CITIES = [

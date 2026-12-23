@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { config, getStore, storePriceNote } from "@/config";
 import { DeliveryCascade } from "@/components/DeliveryCascade";
 import { savingsSnapshot } from "@/components/SavingsBanner";
+import { Toast } from "@/components/Toast";
+import { copyText } from "@/lib/clipboard";
 import { shoppingMessage } from "@/lib/engine/shopping";
 import { formatPercent, formatRub } from "@/lib/format";
 import type { GeneratedMenu } from "@/lib/types";
@@ -28,6 +30,7 @@ export function ShoppingList({
   onToggle: (productId: string, checked: boolean) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [toast, setToast] = useState("");
   const store = getStore(menu.store);
   const note = menu.priceNote || storePriceNote(store.title);
   const savings = savingsSnapshot(menu);
@@ -36,19 +39,19 @@ export function ShoppingList({
     [menu, note, store.title],
   );
 
-  async function share() {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: `Список покупок — ${config.brandName}`, text });
-      } else {
-        await navigator.clipboard.writeText(text);
-      }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
+  async function copyList() {
+    const ok = await copyText(text);
+    if (!ok) {
+      setToast("Не получилось скопировать. Выделите список вручную.");
+      window.setTimeout(() => setToast(""), 2400);
+      return;
     }
+    setCopied(true);
+    setToast("Список скопирован — можно вставить в Заметки или Telegram");
+    window.setTimeout(() => {
+      setCopied(false);
+      setToast("");
+    }, 2600);
   }
 
   return (
@@ -74,9 +77,10 @@ export function ShoppingList({
         {savings.pantrySave > 0 ? <p className="savings-summary-pantry">Уже есть дома: −{formatRub(savings.pantrySave)}</p> : null}
       </section>
 
-      <button type="button" className="btn btn-secondary mt-3 w-full" onClick={share}>
+      <button type="button" className="btn btn-secondary mt-3 w-full" onClick={copyList}>
         {copied ? "Скопировано" : "Скопировать список"}
       </button>
+      <Toast text={toast} />
 
       <div className="aisle-stack mt-3">
         {menu.shopping.map((group) => (

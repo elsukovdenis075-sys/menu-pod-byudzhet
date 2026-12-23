@@ -11,7 +11,7 @@ export type MenuMode = {
 export const MENU_MODES: MenuMode[] = [
   {
     id: "family",
-    title: "Семейное",
+    title: "Семейный",
     short: "Взрослые и дети",
     description: "Семейные порции и 1–2 приятных продукта, если бюджет позволяет.",
     startLabel: "Собрать семейное меню",
@@ -31,20 +31,6 @@ export const MENU_MODES: MenuMode[] = [
     startLabel: "Собрать белковое меню",
   },
   {
-    id: "senior",
-    title: "Для пенсионеров",
-    short: "Мягкая кухня",
-    description: "Супы, каши, запеканки и тушёное без тяжёлого жареного.",
-    startLabel: "Собрать щадящее меню",
-  },
-  {
-    id: "economy",
-    title: "Максимальная экономия",
-    short: "Когда важен каждый рубль",
-    description: "Сытные ультрабюджетные блюда с минимальной ценой порции.",
-    startLabel: "Собрать экономное меню",
-  },
-  {
     id: "gourmet",
     title: "Как в ресторане",
     short: "Дома, но празднично",
@@ -60,10 +46,35 @@ export const MENU_MODES: MenuMode[] = [
   },
 ];
 
-export const MODE_MAP = Object.fromEntries(MENU_MODES.map((mode) => [mode.id, mode])) as Record<MenuModeId, MenuMode>;
+/** Старые режимы остаются в генераторе для уже сохранённых анкет, но скрыты из выбора. */
+const HIDDEN_MODES: MenuMode[] = [
+  {
+    id: "senior",
+    title: "Для пенсионеров",
+    short: "Мягкая кухня",
+    description: "Супы, каши, запеканки и тушёное без тяжёлого жареного.",
+    startLabel: "Собрать щадящее меню",
+  },
+  {
+    id: "economy",
+    title: "Максимальная экономия",
+    short: "Когда важен каждый рубль",
+    description: "Сытные ультрабюджетные блюда с минимальной ценой порции.",
+    startLabel: "Собрать экономное меню",
+  },
+];
+
+export const MODE_MAP = Object.fromEntries([...MENU_MODES, ...HIDDEN_MODES].map((mode) => [mode.id, mode])) as Record<
+  MenuModeId,
+  MenuMode
+>;
 
 export function isMenuMode(value: unknown): value is MenuModeId {
   return typeof value === "string" && value in MODE_MAP;
+}
+
+export function isPublicMenuMode(value: unknown): value is MenuModeId {
+  return typeof value === "string" && MENU_MODES.some((mode) => mode.id === value);
 }
 
 function baseQuiz(): QuizAnswers {
