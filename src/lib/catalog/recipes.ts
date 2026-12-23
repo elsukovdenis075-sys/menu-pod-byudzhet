@@ -1413,6 +1413,16 @@ function recipeMacros(ingredients: Recipe["ingredients"]) {
   );
 }
 
+function expandRecipeModes(modes: MenuModeId[]): MenuModeId[] {
+  const next = new Set(modes);
+  if (next.has("senior")) next.add("family");
+  if (next.has("economy")) {
+    next.add("family");
+    next.add("student");
+  }
+  return [...next];
+}
+
 function enrich(recipe: RecipeDraft): Recipe {
   const macros = recipeMacros(recipe.ingredients);
   const fried = recipe.fried ?? FRIED_IDS.has(recipe.id);
@@ -1420,7 +1430,7 @@ function enrich(recipe: RecipeDraft): Recipe {
   return {
     ...recipe,
     steps,
-    modes: recipe.modes ?? MODE_TAGS[recipe.id] ?? ["family"],
+    modes: expandRecipeModes(recipe.modes ?? MODE_TAGS[recipe.id] ?? ["family"]),
     fried,
     gentle: recipe.gentle ?? !fried,
     baseGroups: recipe.baseGroups?.length ? recipe.baseGroups : groupsForRecipe(recipe.id, ["other"]),

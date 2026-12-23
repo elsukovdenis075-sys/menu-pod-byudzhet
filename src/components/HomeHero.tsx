@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { config, quickStores, type StoreId } from "@/config";
+import { config, extraStores, quickStores, type StoreId } from "@/config";
+import { StoreBadge } from "@/components/StoreBadge";
 import { saveClientQuiz } from "@/lib/client-store";
 import { applyDietFilters } from "@/lib/filters";
 import { formatRub } from "@/lib/format";
@@ -33,6 +34,14 @@ const FILTER_ICON: Record<DietFilterId, string> = {
   gluten: "🌾",
   mushrooms: "🍄",
   spicy: "🌶️",
+  eggs: "🥚",
+  chicken: "🍗",
+  beef: "🐄",
+  onion_garlic: "🧅",
+  citrus: "🍋",
+  honey: "🍯",
+  soy: "🫘",
+  tomato: "🍅",
 };
 
 function presetsFor(mode: MenuModeId) {
@@ -44,7 +53,7 @@ function presetsFor(mode: MenuModeId) {
 function budgetRange(mode: MenuModeId) {
   if (mode === "holiday") return { min: 4000, max: 16000 };
   if (mode === "gourmet") return { min: 6000, max: 20000 };
-  if (mode === "economy" || mode === "student") return { min: 1500, max: 8000 };
+  if (mode === "student") return { min: 1500, max: 8000 };
   return { min: 2000, max: 14000 };
 }
 
@@ -55,12 +64,14 @@ export function HomeHero() {
   const [budget, setBudget] = useState(defaults.budget);
   const [people, setPeople] = useState(defaults.adults + defaults.children);
   const [store, setStore] = useState<StoreId>(config.defaultStore);
+  const [moreStores, setMoreStores] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<DietFilterId[]>([]);
   const [tasteOpen, setTasteOpen] = useState(false);
   const [taste, setTaste] = useState<TastePrefs>(EMPTY_TASTE);
   const [error, setError] = useState("");
   const range = budgetRange(mode);
+  const stores = moreStores ? [...quickStores(), ...extraStores()] : quickStores();
 
   function chooseMode(next: MenuModeId) {
     const preset = quizForMode(next);
@@ -139,7 +150,7 @@ export function HomeHero() {
           </div>
         </section>
 
-        <section className="card app-card">
+        <section className="card app-card" id="budget-card">
           <div className="app-card-head">
             <h2>Бюджет</h2>
             <div className="budget-readout money">{formatRub(budget)}</div>
@@ -185,24 +196,25 @@ export function HomeHero() {
             <h2>Магазин</h2>
           </div>
           <div className="tile-grid tile-grid-stores">
-            {quickStores().map((item) => {
+            {stores.map((item) => {
               const on = store === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  className={`select-tile store-tile ${on ? "on" : ""}`}
+                  className={`select-tile store-tile ${on ? "on" : ""} ${item.id === "any" ? "store-tile-any" : ""}`}
                   onClick={() => setStore(item.id)}
                 >
                   {on ? <span className="tile-check">✓</span> : null}
-                  <span className="tile-icon" aria-hidden="true">
-                    🛒
-                  </span>
+                  <StoreBadge storeId={item.id} />
                   <span className="tile-title">{item.title}</span>
                 </button>
               );
             })}
           </div>
+          <button type="button" className="chip mt-3" onClick={() => setMoreStores((value) => !value)}>
+            {moreStores ? "Скрыть остальные сети" : "Ещё магазины"}
+          </button>
         </section>
 
         <section className="card app-card">
@@ -234,7 +246,7 @@ export function HomeHero() {
         </section>
 
         <button type="button" className="taste-trigger" onClick={() => setTasteOpen(true)}>
-          Настроить вкус ❤️/✕ · 15 сек
+          ❤️ Выбрать любимые блюда (5 карточек)
           {taste.likedRecipeIds.length || taste.dislikedRecipeIds.length
             ? ` · ${taste.likedRecipeIds.length} нравится`
             : ""}

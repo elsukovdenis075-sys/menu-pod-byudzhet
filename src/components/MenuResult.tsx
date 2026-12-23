@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { getStore, type StoreId } from "@/config";
 import { DishPhoto } from "@/components/DishPhoto";
+import { Toast } from "@/components/Toast";
 import { RecipeModal } from "@/components/RecipeModal";
 import { SavingsBanner } from "@/components/SavingsBanner";
 import { StorePicker } from "@/components/StorePicker";
@@ -36,7 +37,7 @@ export function MenuResult({
   onReplace: (dayIndex: number, meal: MealId) => Promise<void>;
   onToggle: (productId: string, checked: boolean) => void;
   onCheaper?: () => Promise<void>;
-  onRebuild?: () => Promise<void>;
+  onRebuild?: () => Promise<boolean | void>;
   onStore?: (store: StoreId) => Promise<void>;
   onPantry?: (pantry: string[]) => Promise<void>;
 }) {
@@ -44,6 +45,7 @@ export function MenuResult({
   const [busy, setBusy] = useState<string | null>(null);
   const [storeBusy, setStoreBusy] = useState(false);
   const [rebuildBusy, setRebuildBusy] = useState(false);
+  const [toast, setToast] = useState("");
   const [pantryOpen, setPantryOpen] = useState(false);
   const [showAllPantry, setShowAllPantry] = useState(false);
   const [activeDay, setActiveDay] = useState(menu.days[0]?.dayIndex ?? 0);
@@ -55,6 +57,7 @@ export function MenuResult({
     () => menu.days.find((day) => day.dayIndex === activeDay) ?? menu.days[0],
     [activeDay, menu.days],
   );
+
 
   async function togglePantryItem(id: string) {
     if (!onPantry) return;
@@ -168,8 +171,13 @@ export function MenuResult({
                   disabled={rebuildBusy}
                   onClick={async () => {
                     setRebuildBusy(true);
-                    await onRebuild();
+                    const ok = await onRebuild();
                     setRebuildBusy(false);
+                    if (ok !== false) {
+                      setActiveDay(0);
+                      setToast("Меню обновлено — собрана новая неделя");
+                      window.setTimeout(() => setToast(""), 2600);
+                    }
                   }}
                 >
                   {rebuildBusy ? "Собираем…" : "Собрать новую неделю"}
@@ -180,7 +188,7 @@ export function MenuResult({
                   Личный кабинет
                 </Link>
               ) : (
-                <Link href="/checkout" className="btn w-full">
+                <Link href="/checkout/" className="btn w-full">
                   Оформить подписку
                 </Link>
               )}
@@ -259,6 +267,7 @@ export function MenuResult({
         </div>
       </div>
       {recipe ? <RecipeModal dish={recipe.dish} dayName={recipe.dayName} onClose={() => setRecipe(null)} /> : null}
+      <Toast text={toast} />
     </>
   );
 }

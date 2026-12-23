@@ -1,17 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Plans } from "@/components/Plans";
-import { config, type PlanId } from "@/config";
+import { PromoField } from "@/components/PromoField";
+import { config, discountedPrice, getPromo, type PlanId } from "@/config";
 import { payClient } from "@/lib/client-store";
 import { addMonths, formatDateRu, formatRub, isEmail } from "@/lib/format";
+import { resolvePromo } from "@/lib/promo";
 
-export default function CheckoutPage() {
+function CheckoutInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [plan, setPlan] = useState<PlanId>("quarter");
-  const [trial, setTrial] = useState(true);
+  const [promo, setPromo] = useState("");
   const [email, setEmail] = useState("");
   const [offer, setOffer] = useState(false);
   const [privacy, setPrivacy] = useState(false);
@@ -20,6 +23,13 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- promo comes from URL or localStorage after mount
+    setPromo(resolvePromo(searchParams.get("promo")));
+  }, [searchParams]);
+
+  const amount = discountedPrice(plan, promo);
+  const applied = getPromo(promo);
   const nextCharge = useMemo(
     () => addMonths(new Date().toISOString(), config.plans[plan].months),
     [plan],
@@ -34,7 +44,7 @@ export default function CheckoutPage() {
       email,
       offerAccepted: offer,
       privacyAccepted: privacy,
-      trial,
+      promo,
       outcome: failMode ? "fail" : "success",
     });
     setBusy(false);
@@ -48,19 +58,20 @@ export default function CheckoutPage() {
   return (
     <main className="site">
       <h1 className="serif text-[32px] leading-tight">Оформить подписку</h1>
-      <p className="muted mt-2">Email для чека. Регистрация не нужна.</p>
+      <p className="muted mt-2">Email для чека. Регистрация не нужна. Тарифы от 349 ₽.</p>
       <div className="mt-5">
-        <Plans value={plan} onChange={setPlan} />
+        <Plans value={plan} onChange={setPlan} promo={promo} />
       </div>
       <section className="card mt-5 max-w-xl p-5">
-        <div className="text-sm font-bold">К оплате</div>
-        <div className="money serif text-[36px]">{formatRub(trial ? config.trial.price : config.prices[plan])}</div>
-        <label className="mt-3 flex gap-2 text-sm">
-          <input type="checkbox" checked={trial} onChange={(e) => setTrial(e.target.checked)} />
-          <span>
-            Начать с пробных {config.trial.days} дней за {formatRub(config.trial.price)}. Потом {formatRub(config.prices[plan])} за {config.plans[plan].periodLabel}. Отмена в 1 клик.
-          </span>
-        </label>
+        <PromoField key={promo || "empty"} value={promo} onApply={setPromo} />
+        <div className="mt-4 text-sm font-bold">К оплате</div>
+        <div className="money serif text-[36px]">{formatRub(amount)}</div>
+        {applied ? (
+          <p className="promo-badge mt-2">
+            Промокод {applied.code} · {applied.label}
+            {amount < config.prices[plan] ? ` · было ${formatRub(config.prices[plan])}` : ""}
+          </p>
+        ) : null}
         <label className="mt-3 block text-sm font-bold">Email</label>
         <input type="email" inputMode="email" autoComplete="email" className="field mt-1" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@mail.ru" />
         <label className="mt-3 flex gap-2 text-sm">
@@ -87,7 +98,7 @@ export default function CheckoutPage() {
         </details>
         {error ? <p className="mt-2 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
         <button type="button" className="btn mt-4 w-full" disabled={!canPay || busy} onClick={pay}>
-          {busy ? "Оплата…" : `Оплатить ${formatRub(trial ? config.trial.price : config.prices[plan])}`}
+          {busy ? "Оплата…" : `Оплатить ${formatRub(amount)}`}
         </button>
       </section>
 
@@ -97,11 +108,10 @@ export default function CheckoutPage() {
             <h2 className="serif text-[26px]">Правила подписки</h2>
             <ul className="mt-3 grid gap-2 text-sm">
               <li>Период: {config.plans[plan].periodLabel}</li>
-              <li>Сейчас: {formatRub(trial ? config.trial.price : config.prices[plan])}</li>
-              <li>{trial ? `Через ${config.trial.days} дня — ${formatRub(config.prices[plan])} за ${config.plans[plan].periodLabel}` : "Дальше та же сумма за тот же период"}</li>
+              <li>Сейчас: {formatRub(amount)}</li>
+              <li>Дальше та же сумма за тот же период, если подписку не отменить</li>
               <li>Отменить можно в 1 клик в кабинете</li>
               <li>Следующее списание: {formatDateRu(nextCharge)}</li>
-              <li>Отключить можно в кабинете</li>
               <li>
                 Получатель: {config.legal.legalName}, ИНН {config.legal.inn}, ОГРНИП {config.legal.ogrnip}
               </li>
@@ -120,5 +130,13 @@ export default function CheckoutPage() {
         </div>
       ) : null}
     </main>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<main className="site">Открываем оплату…</main>}>
+      <CheckoutInner />
+    </Suspense>
   );
 }

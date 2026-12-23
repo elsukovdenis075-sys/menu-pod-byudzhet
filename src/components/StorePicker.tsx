@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { extraStores, quickStores, type StoreId } from "@/config";
+import { StoreBadge } from "@/components/StoreBadge";
 
 export function StorePicker({
   value,
@@ -25,15 +26,17 @@ export function StorePicker({
           <button
             key={item.id}
             type="button"
-            className={`chip ${value === item.id ? "on" : ""}`}
+            className={`chip store-chip ${value === item.id ? "on" : ""}`}
             disabled={disabled}
             onClick={() => onChange(item.id)}
           >
+            <StoreBadge storeId={item.id} size={compact ? 22 : 26} />
             {item.title}
           </button>
         ))}
         {extraSelected ? (
-          <button type="button" className="chip on" disabled={disabled} onClick={() => setOpen(true)}>
+          <button type="button" className="chip store-chip on" disabled={disabled} onClick={() => setOpen(true)}>
+            <StoreBadge storeId={value} size={compact ? 22 : 26} />
             {extras.find((store) => store.id === value)?.title}
           </button>
         ) : null}

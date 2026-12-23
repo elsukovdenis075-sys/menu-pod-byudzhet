@@ -7,6 +7,7 @@ export function SiteFooter() {
 
   return (
     <footer className="site-footer">
+      <div className="site-footer-inner">
       <div className="site-footer-brand">
         <BrandMark size={36} />
         <div>
@@ -36,6 +37,7 @@ export function SiteFooter() {
         {" · "}
         {config.messengers.availability}
       </p>
+      </div>
     </footer>
   );
 }

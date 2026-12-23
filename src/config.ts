@@ -18,13 +18,6 @@ export const config = {
     year: 1990,
   },
 
-  trial: {
-    price: 49,
-    days: 3,
-    label: "49 ₽ за первые 3 дня",
-    hint: "Потом выбранный тариф. Отмена в 1 клик.",
-  },
-
   plans: {
     month: {
       id: "month" as const,
@@ -32,6 +25,7 @@ export const config = {
       periodLabel: "1 месяц",
       months: 1,
       hint: "Вариант без длинного обязательства",
+      savings: "В среднем экономит ~3 000 ₽/мес на продуктах",
     },
     quarter: {
       id: "quarter" as const,
@@ -41,6 +35,7 @@ export const config = {
       hint: "~263 ₽/мес",
       badge: "Популярный",
       preselected: true,
+      savings: "В среднем экономит ~9 000 ₽ за 3 месяца",
     },
     year: {
       id: "year" as const,
@@ -49,6 +44,7 @@ export const config = {
       months: 12,
       hint: "~166 ₽/мес",
       badge: "Выгоднее за месяц",
+      savings: "В среднем экономит ~36 000 ₽ в год",
     },
   },
 
@@ -123,9 +119,9 @@ export const config = {
       text: "Видно белок и КБЖУ по дню, при этом неделя не вылетает за обычный продуктовый бюджет.",
     },
     {
-      author: "Спокойный бюджет",
-      role: "Максимальная экономия",
-      text: "Считаем каждый рубль спокойно. Еда привычная и сытная, без лишней суеты вокруг покупок.",
+      author: "Праздничный стол",
+      role: "Новогодний стол",
+      text: "Собрали салаты и горячее без лишних трат. Список короткий, а стол выглядит празднично.",
     },
   ],
 
@@ -164,7 +160,7 @@ export const config = {
     },
     {
       id: "any" as const,
-      title: "Любой магазин",
+      title: "Любой другой магазин",
       factor: 1,
       description: "Средние цены по рынку",
     },
@@ -230,7 +226,7 @@ export const config = {
     },
   ],
 
-  quickStoreIds: ["pyaterochka", "magnit", "chizhik", "lenta", "perekrestok", "any"] as const,
+  quickStoreIds: ["pyaterochka", "magnit", "perekrestok", "lenta", "vkusvill", "auchan", "dixy", "okey", "any"] as const,
 
   childPortionFactor: 0.6,
   targetSavingsMin: 0.1,
@@ -318,6 +314,37 @@ export function quarterVsThreeMonths(): { threeMonths: number; save: number } {
   return { threeMonths, save: threeMonths - config.prices.quarter };
 }
 
+/**
+ * Промокоды для тарифов. Код сравнивается без учёта регистра.
+ * percent — скидка от цены выбранного тарифа: 10, 50 или 100.
+ * Чтобы добавить код, впишите его сюда — поле «Есть промокод?» подхватит значение само.
+ */
+export const PROMO_CODES = {
+  RATIO10: { percent: 10, label: "−10%" },
+  FRIEND50: { percent: 50, label: "−50%" },
+  VIP100: { percent: 100, label: "−100%" },
+} as const;
+
+export type PromoCode = keyof typeof PROMO_CODES;
+
+export function normalizePromoCode(value: string): string {
+  return value.trim().toUpperCase();
+}
+
+export function getPromo(value?: string | null) {
+  if (!value) return null;
+  const code = normalizePromoCode(value);
+  if (!(code in PROMO_CODES)) return null;
+  return { code: code as PromoCode, ...PROMO_CODES[code as PromoCode] };
+}
+
+export function discountedPrice(plan: PlanId, promo?: string | null): number {
+  const base = planPrice(plan);
+  const applied = getPromo(promo);
+  if (!applied) return base;
+  return Math.max(0, Math.round(base * (1 - applied.percent / 100)));
+}
+
 export function partnerHref(partner: (typeof PARTNER_LINKS)[PartnerId]): string {
   if (!partner.promo) return partner.url;
   const join = partner.url.includes("?") ? "&" : "?";
@@ -329,7 +356,6 @@ export function publicConfig() {
     brandName: config.brandName,
     tagline: config.tagline,
     prices: config.prices,
-    trial: config.trial,
     plans: config.plans,
     legal: config.legal,
     telegram: {

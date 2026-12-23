@@ -81,7 +81,7 @@ function blockedAllergens(quiz: QuizAnswers): Set<string> {
     set.add("lactose");
   }
   if (custom.some((item) => item.includes("орех")) || extra.some((item) => item.includes("орех"))) set.add("nuts");
-  if (custom.some((item) => item.includes("яйц"))) set.add("eggs");
+  if (custom.some((item) => item.includes("яйц")) || extra.some((item) => item.includes("яйц"))) set.add("eggs");
   if (custom.some((item) => item.includes("рыб")) || extra.some((item) => item.includes("рыб"))) set.add("fish");
   if (custom.some((item) => item.includes("морепродукт")) || extra.some((item) => item.includes("морепродукт"))) set.add("seafood");
   if (custom.some((item) => item.includes("соя") || item.includes("соев"))) set.add("soy");

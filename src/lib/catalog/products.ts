@@ -22,10 +22,10 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   { id: "greens", name: "Зелень", unit: "g", price: 450, pack: 50, department: "vegetables", aliases: ["укроп", "петрушка", "зелень"], pantryQty: 30, kcalPer100: 36, allergens: [] },
   { id: "apple", name: "Яблоки", unit: "g", price: 119, pack: 1000, department: "vegetables", aliases: ["яблоки", "яблоко"], pantryQty: 800, kcalPer100: 47, allergens: [] },
   { id: "banana", name: "Бананы", unit: "g", price: 109, pack: 1000, department: "vegetables", aliases: ["бананы", "банан"], pantryQty: 600, kcalPer100: 96, allergens: [] },
-  { id: "lemon", name: "Лимон", unit: "pcs", price: 35, pack: 1, department: "vegetables", aliases: ["лимон"], pantryQty: 1, kcalPer100: 29, allergens: [] },
+  { id: "lemon", name: "Лимон", unit: "pcs", price: 35, pack: 1, department: "vegetables", aliases: ["лимон", "цитрус", "цитрусовые"], pantryQty: 1, kcalPer100: 29, allergens: [] },
   { id: "berries", name: "Ягоды замороженные", unit: "g", price: 349, pack: 300, department: "frozen", aliases: ["ягоды", "вишня", "смородина"], pantryQty: 300, kcalPer100: 43, allergens: [], pleasant: true },
   { id: "mushrooms", name: "Шампиньоны", unit: "g", price: 279, pack: 400, department: "vegetables", aliases: ["грибы", "шампиньоны"], pantryQty: 300, kcalPer100: 27, allergens: [] },
-  { id: "mandarin", name: "Мандарины", unit: "g", price: 189, pack: 1000, department: "vegetables", aliases: ["мандарины", "мандарин"], pantryQty: 600, kcalPer100: 53, allergens: [] },
+  { id: "mandarin", name: "Мандарины", unit: "g", price: 189, pack: 1000, department: "vegetables", aliases: ["мандарины", "мандарин", "цитрус", "цитрусовые"], pantryQty: 600, kcalPer100: 53, allergens: [] },
   { id: "green_peas", name: "Горошек зелёный", unit: "g", price: 149, pack: 400, department: "grocery", aliases: ["горошек", "зелёный горошек", "зеленый горошек"], pantryQty: 200, kcalPer100: 55, allergens: [] },
   { id: "pickles", name: "Огурцы солёные", unit: "g", price: 169, pack: 500, department: "grocery", aliases: ["солёные огурцы", "соленые огурцы", "маринованные огурцы", "корнишоны"], pantryQty: 400, kcalPer100: 11, allergens: [] },
 
@@ -38,8 +38,8 @@ const PRODUCT_SEEDS: ProductSeed[] = [
   { id: "yogurt", name: "Йогурт натуральный", unit: "g", price: 210, pack: 330, department: "dairy", aliases: ["йогурт"], pantryQty: 330, kcalPer100: 66, allergens: ["lactose"] },
   { id: "eggs", name: "Яйца С1", unit: "pcs", price: 11, pack: 10, department: "dairy", aliases: ["яйца", "яйцо"], pantryQty: 10, kcalPer100: 157, allergens: ["eggs"] },
 
-  { id: "chicken", name: "Куриное филе", unit: "g", price: 379, pack: 700, department: "meat", aliases: ["курица", "куриное филе", "грудка"], pantryQty: 500, kcalPer100: 113, allergens: [] },
-  { id: "thighs", name: "Куриные бёдра", unit: "g", price: 269, pack: 800, department: "meat", aliases: ["бёдра", "бедра", "окорочка"], pantryQty: 600, kcalPer100: 185, allergens: [] },
+  { id: "chicken", name: "Куриное филе", unit: "g", price: 379, pack: 700, department: "meat", aliases: ["курица", "куриное филе", "куриное", "грудка"], pantryQty: 500, kcalPer100: 113, allergens: [] },
+  { id: "thighs", name: "Куриные бёдра", unit: "g", price: 269, pack: 800, department: "meat", aliases: ["бёдра", "бедра", "окорочка", "курица", "куриные"], pantryQty: 600, kcalPer100: 185, allergens: [] },
   { id: "mince", name: "Фарш домашний", unit: "g", price: 419, pack: 400, department: "meat", aliases: ["фарш"], pantryQty: 400, kcalPer100: 254, allergens: [] },
   { id: "beef", name: "Говядина", unit: "g", price: 649, pack: 500, department: "meat", aliases: ["говядина"], pantryQty: 400, kcalPer100: 187, allergens: [] },
   { id: "pork", name: "Свинина", unit: "g", price: 389, pack: 500, department: "meat", aliases: ["свинина"], pantryQty: 400, kcalPer100: 242, allergens: [] },

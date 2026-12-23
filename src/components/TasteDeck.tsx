@@ -54,8 +54,8 @@ export function TasteDeck({
       <div className="taste-deck" role="dialog" aria-modal="true" aria-label="Подобрать по вкусу" onClick={(event) => event.stopPropagation()}>
         <div className="taste-deck-head">
           <div>
-            <p className="recipe-kicker">15 сек · по желанию</p>
-            <h2 className="serif text-[26px] leading-tight">Подобрать по вкусу</h2>
+            <p className="recipe-kicker">5 карточек · по желанию</p>
+            <h2 className="serif text-[26px] leading-tight">Выбрать любимые блюда</h2>
           </div>
           <button type="button" className="recipe-close taste-close" onClick={onClose} aria-label="Закрыть">
             ✕
