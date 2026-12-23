@@ -1,7 +1,7 @@
 import { config, discountedPrice, getPromo, publicConfig } from "@/config";
 import { generateMenu } from "@/lib/engine/generate";
 import { shoppingMessage } from "@/lib/engine/shopping";
-import { formatDateRu, formatRub } from "@/lib/format";
+import { dishCountLabel, formatDateRu, formatRub } from "@/lib/format";
 import { siteUrl } from "@/lib/paths";
 import type { GeneratedMenu, SessionRecord } from "@/lib/types";
 import { MEAL_TITLES } from "@/lib/types";
@@ -166,6 +166,13 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
     if (!menu) {
       return { text: "Текущего меню пока нет. Соберите неделю на сайте.", buttons: [{ label: "Собрать меню", action: "open_quiz" }, { label: "Помощь", action: "help" }] };
     }
+    if (!session.paid) {
+      return {
+        text: `Ваше меню на 7 дней готово: ${dishCountLabel(menu.days.reduce((sum, day) => sum + day.dishes.length, 0))}, корзина ${formatRub(menu.total)} из ${formatRub(menu.budget)}. Полные рецепты и список покупок открываются после оплаты.`,
+        href: "/checkout/",
+        buttons: [{ label: "Открыть меню и список покупок — 349 ₽", action: "open_pay" }, { label: "Помощь", action: "help" }],
+      };
+    }
     return {
       text: menuSummary(menu),
       buttons: [
@@ -179,6 +186,13 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
 
   if (action === "shopping") {
     if (!menu) return { text: "Списка покупок пока нет.", buttons: HOME_BUTTONS };
+    if (!session.paid) {
+      return {
+        text: "Список покупок откроется после оплаты. Сначала можно посмотреть превью меню на сайте.",
+        href: "/checkout/",
+        buttons: [{ label: "Открыть меню и список покупок — 349 ₽", action: "open_pay" }, { label: "В начало", action: "menu_home" }],
+      };
+    }
     return {
       text: shoppingMessage(cfg.brandName, menu.budget, menu.total, menu.shopping, menu.storeTitle, menu.priceNote),
       buttons: session.paid
@@ -189,6 +203,13 @@ export function handleBotAction(session: SessionRecord | null, action: string, d
 
   if (action === "recipes") {
     if (!menu) return { text: "Рецептов пока нет.", buttons: HOME_BUTTONS };
+    if (!session.paid) {
+      return {
+        text: "Рецепты и граммовки открываются после оплаты.",
+        href: "/checkout/",
+        buttons: [{ label: "Открыть меню и список покупок — 349 ₽", action: "open_pay" }, { label: "Моё меню", action: "my_menu" }],
+      };
+    }
     const recipeId = extra && menu.days.some((day) => day.dishes.some((dish) => dish.recipeId === extra)) ? extra : undefined;
     return {
       text: recipeText(menu, recipeId),

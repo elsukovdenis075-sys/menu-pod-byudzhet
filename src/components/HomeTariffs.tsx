@@ -61,8 +61,7 @@ export function HomeTariffs() {
       <div className="card mt-4 p-4">
         <PromoField key={promo || "empty"} value={promo} onApply={setPromo} />
         <p className="muted mt-3 text-sm">
-          Промокод сохранится при оформлении и в{" "}
-          <Link href={botHref(promo)}>боте</Link>.
+          Код сохранится на оплате и в <Link href={botHref(promo)}>боте</Link>.
         </p>
       </div>
     </div>

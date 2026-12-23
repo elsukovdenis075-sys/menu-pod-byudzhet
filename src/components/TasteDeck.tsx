@@ -54,7 +54,7 @@ export function TasteDeck({
       <div className="taste-deck" role="dialog" aria-modal="true" aria-label="Подобрать по вкусу" onClick={(event) => event.stopPropagation()}>
         <div className="taste-deck-head">
           <div>
-            <p className="recipe-kicker">5 карточек · по желанию</p>
+            <p className="recipe-kicker">10 карточек · по желанию</p>
             <h2 className="serif text-[26px] leading-tight">Выбрать любимые блюда</h2>
           </div>
           <button type="button" className="recipe-close taste-close" onClick={onClose} aria-label="Закрыть">
@@ -71,6 +71,7 @@ export function TasteDeck({
               <DishPhoto name={card.name} groups={card.baseGroups} className="taste-photo" />
               <div className="taste-card-body">
                 <h3>{card.name}</h3>
+                <p className="taste-caption">{card.description}</p>
                 <div className="taste-tags">
                   <span>{card.minutes} мин</span>
                   {card.baseGroups.slice(0, 2).map((group) => {

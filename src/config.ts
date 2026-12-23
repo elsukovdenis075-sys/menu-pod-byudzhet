@@ -25,7 +25,7 @@ export const config = {
       periodLabel: "1 месяц",
       months: 1,
       hint: "Вариант без длинного обязательства",
-      savings: "В среднем экономит ~3 000 ₽/мес на продуктах",
+      savings: "В среднем экономит 2 950 ₽/мес на продуктах",
     },
     quarter: {
       id: "quarter" as const,
@@ -35,7 +35,7 @@ export const config = {
       hint: "~263 ₽/мес",
       badge: "Популярный",
       preselected: true,
-      savings: "В среднем экономит ~9 000 ₽ за 3 месяца",
+      savings: "В среднем экономит 8 850 ₽ за 3 месяца",
     },
     year: {
       id: "year" as const,
@@ -44,7 +44,7 @@ export const config = {
       months: 12,
       hint: "~166 ₽/мес",
       badge: "Выгоднее за месяц",
-      savings: "В среднем экономит ~36 000 ₽ в год",
+      savings: "В среднем экономит 35 400 ₽ в год",
     },
   },
 
@@ -53,13 +53,15 @@ export const config = {
     shortName: "ИП Елсуков Денис Владиславович",
     inn: "526109219398",
     ogrnip: "326527500158536",
-    supportTelegram: "@denis_chelk",
-    supportTelegramUrl: "https://t.me/denis_chelk",
+    supportTelegram: "@denis_elsukov",
+    supportTelegramUrl: "https://t.me/denis_elsukov",
     supportEmail: (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "").trim(),
   },
 
   telegram: {
-    botUsername: "family_menu_week_bot",
+    botUsername: "racio_menu_bot",
+    botUrl: "https://t.me/racio_menu_bot",
+    referralUrl: "https://t.me/racio_menu_bot?start=ref_demo",
     channelUsername: "family_menu_ideas",
     channelUrl: "https://t.me/family_menu_ideas",
     channelInviteText: "Полезные идеи на неделю и спокойные напоминания — без обязательной подписки.",
@@ -69,7 +71,13 @@ export const config = {
     telegramLabel: "Telegram",
     maxLabel: "MAX",
     availability: "Рацио доступен в Telegram и MAX.",
+    telegramBotUsername: "racio_menu_bot",
+    telegramBotUrl: "https://t.me/racio_menu_bot",
+    maxBotUsername: "id526109219398_2_bot",
+    maxBotUrl: "https://max.ru/id526109219398_2_bot",
   },
+
+  expectedMonthlySavings: 2950,
 
   /** Один ритм обновления меню: каждую неделю, в понедельник утром. */
   menuUpdateRhythm: "weekly" as const,
@@ -93,8 +101,8 @@ export const config = {
       "Любое блюдо можно заменить в один клик.",
       "Список по отделам магазина приходит в Telegram и MAX.",
     ],
-    savingsMonthMin: 3000,
-    savingsMonthMax: 5000,
+    savingsMonthMin: 2950,
+    savingsMonthMax: 2950,
   },
 
   /**
@@ -321,7 +329,9 @@ export function quarterVsThreeMonths(): { threeMonths: number; save: number } {
  */
 export const PROMO_CODES = {
   RATIO10: { percent: 10, label: "−10%" },
+  RATIO50: { percent: 50, label: "−50%" },
   FRIEND50: { percent: 50, label: "−50%" },
+  RATIO100: { percent: 100, label: "−100%" },
   VIP100: { percent: 100, label: "−100%" },
 } as const;
 
@@ -345,6 +355,10 @@ export function discountedPrice(plan: PlanId, promo?: string | null): number {
   return Math.max(0, Math.round(base * (1 - applied.percent / 100)));
 }
 
+export function promoDiscountRub(plan: PlanId, promo?: string | null): number {
+  return Math.max(0, planPrice(plan) - discountedPrice(plan, promo));
+}
+
 export function partnerHref(partner: (typeof PARTNER_LINKS)[PartnerId]): string {
   if (!partner.promo) return partner.url;
   const join = partner.url.includes("?") ? "&" : "?";
@@ -360,6 +374,8 @@ export function publicConfig() {
     legal: config.legal,
     telegram: {
       botUsername: process.env.TELEGRAM_BOT_USERNAME || config.telegram.botUsername,
+      botUrl: config.telegram.botUrl,
+      referralUrl: config.telegram.referralUrl,
       channelUsername: config.telegram.channelUsername,
       channelUrl: config.telegram.channelUrl,
       channelInviteText: config.telegram.channelInviteText,

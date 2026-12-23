@@ -51,7 +51,7 @@ export const LANDING_CASES: LandingCase[] = [
     id: "holiday",
     mode: "holiday",
     title: "Новогодний стол",
-    subtitle: "7 500 ₽ · на 4 человек",
+    subtitle: "7 500 ₽ · на 4 человека",
     quiz: { ...quizForMode("holiday"), budget: 7500, city: "Москва" },
     seed: "case-holiday-v1",
   },

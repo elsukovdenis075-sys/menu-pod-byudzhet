@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plans } from "@/components/Plans";
 import { PromoField } from "@/components/PromoField";
-import { config, discountedPrice, getPromo, type PlanId } from "@/config";
+import { config, discountedPrice, getPromo, promoDiscountRub, type PlanId } from "@/config";
 import { payClient } from "@/lib/client-store";
 import { addMonths, formatDateRu, formatRub, isEmail } from "@/lib/format";
 import { resolvePromo } from "@/lib/promo";
@@ -58,7 +58,7 @@ function CheckoutInner() {
   return (
     <main className="site">
       <h1 className="serif text-[32px] leading-tight">Оформить подписку</h1>
-      <p className="muted mt-2">Email для чека. Регистрация не нужна. Тарифы от 349 ₽.</p>
+      <p className="muted mt-2">Email для чека · без регистрации</p>
       <div className="mt-5">
         <Plans value={plan} onChange={setPlan} promo={promo} />
       </div>
@@ -67,9 +67,8 @@ function CheckoutInner() {
         <div className="mt-4 text-sm font-bold">К оплате</div>
         <div className="money serif text-[36px]">{formatRub(amount)}</div>
         {applied ? (
-          <p className="promo-badge mt-2">
-            Промокод {applied.code} · {applied.label}
-            {amount < config.prices[plan] ? ` · было ${formatRub(config.prices[plan])}` : ""}
+          <p className="promo-line mt-2">
+            Промокод {applied.code}: скидка {applied.percent}% — {formatRub(promoDiscountRub(plan, promo))} (было {formatRub(config.prices[plan])})
           </p>
         ) : null}
         <label className="mt-3 block text-sm font-bold">Email</label>
@@ -98,7 +97,7 @@ function CheckoutInner() {
         </details>
         {error ? <p className="mt-2 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
         <button type="button" className="btn mt-4 w-full" disabled={!canPay || busy} onClick={pay}>
-          {busy ? "Оплата…" : `Оплатить ${formatRub(amount)}`}
+          {busy ? "Оплата…" : amount === 0 ? "Открыть доступ" : `Оплатить ${formatRub(amount)}`}
         </button>
       </section>
 

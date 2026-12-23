@@ -244,11 +244,19 @@ export const DEPARTMENT_TITLES: Record<DepartmentId, string> = {
   vegetables: "Овощи и фрукты",
   dairy: "Молочка и яйца",
   meat: "Мясо и рыба",
-  grocery: "Бакалея",
-  bread: "Хлеб",
-  frozen: "Заморозка",
-  other: "Другое",
+  grocery: "Бакалея и крупы",
+  bread: "Бакалея и крупы",
+  frozen: "Прочее",
+  other: "Прочее",
 };
+
+export const STORE_AISLE_ORDER: DepartmentId[] = ["vegetables", "meat", "dairy", "grocery", "other"];
+
+export function storeAisleId(department: DepartmentId): DepartmentId {
+  if (department === "bread") return "grocery";
+  if (department === "frozen") return "other";
+  return department;
+}
 
 export const MEAL_TITLES: Record<MealId, string> = {
   breakfast: "Завтрак",
