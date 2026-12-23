@@ -2,14 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { getStore, type StoreId } from "@/config";
+import { config, getStore, type StoreId } from "@/config";
 import { DishPhoto } from "@/components/DishPhoto";
+import { MessengerNextStep } from "@/components/MessengerNextStep";
+import { ReferralCard } from "@/components/ReferralCard";
 import { Toast } from "@/components/Toast";
 import { RecipeModal } from "@/components/RecipeModal";
 import { SavingsBanner } from "@/components/SavingsBanner";
 import { StorePicker } from "@/components/StorePicker";
 import { menuPantryOptions } from "@/lib/engine/pantry";
-import { formatRub } from "@/lib/format";
+import { dishCountLabel, formatRub } from "@/lib/format";
 import { menuIntro } from "@/lib/intro";
 import { MEAL_TITLES, type GeneratedMenu, type MealId, type MenuDish, type QuizAnswers } from "@/lib/types";
 import { ShoppingList } from "./ShoppingList";
@@ -57,7 +59,7 @@ export function MenuResult({
     () => menu.days.find((day) => day.dayIndex === activeDay) ?? menu.days[0],
     [activeDay, menu.days],
   );
-
+  const dishCount = menu.days.reduce((sum, day) => sum + day.dishes.length, 0);
 
   async function togglePantryItem(id: string) {
     if (!onPantry) return;
@@ -77,6 +79,86 @@ export function MenuResult({
     setBusy(key);
     await onReplace(dayIndex, meal);
     setBusy(null);
+  }
+
+  if (!paid) {
+    return (
+      <>
+        <section className="card preview-hero">
+          <p className="hero-kicker">Превью рациона</p>
+          <h1 className="serif text-[32px] leading-tight">Ваше меню на 7 дней готово</h1>
+          <div className="preview-stats">
+            <div>
+              <span>Блюда</span>
+              <strong>{dishCountLabel(dishCount)}</strong>
+            </div>
+            <div>
+              <span>Корзина</span>
+              <strong className="money">{formatRub(menu.total)}</strong>
+            </div>
+            <div>
+              <span>Бюджет</span>
+              <strong className="money">{formatRub(menu.budget)}</strong>
+            </div>
+            <div>
+              <span>Экономия</span>
+              <strong>~{formatRub(config.expectedMonthlySavings)}/мес</strong>
+            </div>
+          </div>
+        </section>
+
+        <div className="day-tabs mt-4" role="tablist" aria-label="Дни недели">
+          {menu.days.map((day) => (
+            <button
+              key={day.dayIndex}
+              type="button"
+              role="tab"
+              aria-selected={selectedDay?.dayIndex === day.dayIndex}
+              className={`day-tab ${selectedDay?.dayIndex === day.dayIndex ? "on" : ""}`}
+              onClick={() => setActiveDay(day.dayIndex)}
+            >
+              {DAY_SHORT[day.dayIndex] ?? day.dayName.slice(0, 2)}
+            </button>
+          ))}
+        </div>
+
+        {selectedDay ? (
+          <section className="day-board mt-4">
+            <div className="day-board-head">
+              <h2 className="serif text-[24px]">{selectedDay.dayName}</h2>
+            </div>
+            <div className="dish-stack">
+              {selectedDay.dishes.map((dish) => (
+                <article key={`${selectedDay.dayIndex}-${dish.meal}`} className="dish-card dish-card-preview">
+                  <div className="dish-card-main">
+                    <DishPhoto name={dish.name} groups={dish.baseGroups} />
+                    <span>
+                      <span className="dish-meal">{MEAL_TITLES[dish.meal]}</span>
+                      <strong>{dish.name}</strong>
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="paywall-card mt-4">
+          <div className="paywall-blur" aria-hidden="true">
+            <p>Граммовки, рецепты и полный список покупок откроются после оплаты.</p>
+            <ul>
+              <li>Точные граммовки по каждому блюду</li>
+              <li>Пошаговые рецепты</li>
+              <li>Список покупок по отделам магазина</li>
+            </ul>
+          </div>
+          <Link href="/checkout/" className="btn w-full">
+            Открыть меню и список покупок — 349 ₽
+          </Link>
+          <p className="paywall-trust">Окупается с первого похода в магазин · Отмена в 1 клик в боте</p>
+        </section>
+      </>
+    );
   }
 
   return (
@@ -183,15 +265,9 @@ export function MenuResult({
                   {rebuildBusy ? "Собираем…" : "Собрать новую неделю"}
                 </button>
               ) : null}
-              {paid ? (
-                <Link href="/cabinet" className="btn w-full">
-                  Личный кабинет
-                </Link>
-              ) : (
-                <Link href="/checkout/" className="btn w-full">
-                  Оформить подписку
-                </Link>
-              )}
+              <Link href="/cabinet" className="btn w-full">
+                Личный кабинет
+              </Link>
             </div>
           </section>
 
@@ -252,7 +328,7 @@ export function MenuResult({
                         aria-label={`Заменить блюдо ${dish.name}`}
                         onClick={() => swapDish(selectedDay.dayIndex, dish.meal)}
                       >
-                        {busy === key ? "…" : "✕"}
+                        {busy === key ? "…" : "Заменить"}
                       </button>
                     </article>
                   );
@@ -265,6 +341,10 @@ export function MenuResult({
             <ShoppingList menu={menu} checks={checks} onToggle={onToggle} />
           </div>
         </div>
+      </div>
+      <div className="mt-5 grid gap-4">
+        <MessengerNextStep />
+        <ReferralCard />
       </div>
       {recipe ? <RecipeModal dish={recipe.dish} dayName={recipe.dayName} onClose={() => setRecipe(null)} /> : null}
       <Toast text={toast} />

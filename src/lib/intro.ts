@@ -1,5 +1,5 @@
 import { getStore } from "@/config";
-import { formatRub } from "./format";
+import { formatRub, peoplePhrase } from "./format";
 import { MODE_MAP } from "./modes";
 import { dietFilterLabels, selectedDietFilters } from "./filters";
 import { DIET_FILTERS, type GeneratedMenu, type QuizAnswers } from "./types";
@@ -26,7 +26,7 @@ export function menuIntro(quiz: QuizAnswers | null | undefined, menu: GeneratedM
     }),
   );
   const extraExclusions = (quiz?.exclusions ?? []).filter((item) => !covered.has(item.toLowerCase()));
-  const peopleLabel = people === 1 ? "1 человека" : `${people} человек`;
+  const peopleLabel = peoplePhrase(people);
   const first = `«${MODE_MAP[mode].title}» · ${peopleLabel} · ${formatRub(menu.budget)} · ${store.title}`;
   const logic = MODE_LOGIC[mode];
   const logicText = `${logic.charAt(0).toUpperCase()}${logic.slice(1)}`;

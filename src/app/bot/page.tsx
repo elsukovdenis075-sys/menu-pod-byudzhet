@@ -4,7 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { handleBotAction, type BotReply } from "@/bot/logic";
 import { BrandMark } from "@/components/BrandMark";
+import { MessengerNextStep } from "@/components/MessengerNextStep";
 import { PromoField } from "@/components/PromoField";
+import { ReferralCard } from "@/components/ReferralCard";
 import { config, discountedPrice, getPromo } from "@/config";
 import { clientBotData } from "@/lib/client-bot";
 import { getClientSession } from "@/lib/client-store";
@@ -84,9 +86,7 @@ function BotInner() {
     <main className="site">
       <div className="mx-auto max-w-xl">
         <h1 className="serif text-[32px] leading-tight">Бот {config.brandName}</h1>
-        <p className="muted mt-2">
-          Демо-чат сервиса. {config.messengers.availability} Поддержка: {config.legal.supportTelegram}.
-        </p>
+        <p className="muted mt-2">Меню и список покупок в Telegram и MAX.</p>
         <section className="bot-shell mt-4 p-3">
           <div className="bot-head">
             <BrandMark size={36} />
@@ -151,6 +151,10 @@ function BotInner() {
               {label}
             </button>
           ))}
+        </div>
+        <div className="mt-4 grid gap-4">
+          <MessengerNextStep />
+          <ReferralCard />
         </div>
       </div>
     </main>

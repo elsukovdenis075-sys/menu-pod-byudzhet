@@ -3,7 +3,8 @@ import { getProduct } from "../catalog/products";
 import { formatQty } from "../format";
 import {
   DEPARTMENT_TITLES,
-  type DepartmentId,
+  STORE_AISLE_ORDER,
+  storeAisleId,
   type MenuDay,
   type ShoppingGroup,
   type ShoppingItem,
@@ -87,11 +88,10 @@ export function buildShopping(days: MenuDay[], pantryIds: string[], storeId?: st
 
   pantrySavings = Math.max(0, Math.round(withoutPantryCost - total));
 
-  const order: DepartmentId[] = ["vegetables", "meat", "dairy", "grocery", "bread", "frozen", "other"];
-  const groups: ShoppingGroup[] = order
+  const groups: ShoppingGroup[] = STORE_AISLE_ORDER
     .map((department) => {
       const items = flat
-        .filter((item) => item.department === department)
+        .filter((item) => storeAisleId(item.department) === department)
         .sort((a, b) => Number(a.qty <= 0) - Number(b.qty <= 0) || a.name.localeCompare(b.name, "ru"));
       return {
         department,
@@ -145,5 +145,6 @@ export function shoppingMessage(
     }
     lines.push("");
   }
+  lines.push(`Собрано в ${brand} под бюджет ${Math.round(budget).toLocaleString("ru-RU")} ₽ — https://t.me/racio_menu_bot`);
   return lines.join("\n").trim();
 }

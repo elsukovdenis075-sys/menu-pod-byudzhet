@@ -113,8 +113,8 @@ export function HomeHero() {
   return (
     <section className="app-home">
       <div className="app-home-head">
-        <p className="hero-kicker">Меню на неделю</p>
-        <h1 className="serif">Рацион под ваш бюджет</h1>
+        <p className="hero-kicker">Рацион на неделю</p>
+        <h1 className="serif">Соберите меню под бюджет</h1>
       </div>
 
       <form
@@ -246,7 +246,7 @@ export function HomeHero() {
         </section>
 
         <button type="button" className="taste-trigger" onClick={() => setTasteOpen(true)}>
-          ❤️ Выбрать любимые блюда (5 карточек)
+          ❤️ Выбрать любимые блюда (10 карточек)
           {taste.likedRecipeIds.length || taste.dislikedRecipeIds.length
             ? ` · ${taste.likedRecipeIds.length} нравится`
             : ""}
@@ -256,7 +256,7 @@ export function HomeHero() {
 
         <div className="sticky-cta">
           <button type="submit" className="btn w-full">
-            Собрать меню
+            Собрать меню под мой бюджет
           </button>
         </div>
       </form>

@@ -89,6 +89,19 @@ function blockedAllergens(quiz: QuizAnswers): Set<string> {
   return set;
 }
 
+function isAwkwardDish(name: string): boolean {
+  const hay = name.toLowerCase().replaceAll("ё", "е");
+  return (
+    hay.includes("с хлебом") ||
+    hay.includes("и хлеб") ||
+    hay.includes("творог с огурц") ||
+    hay.includes("кефир с хлеб") ||
+    hay.includes("яйцо с хлеб") ||
+    hay.includes("макароны с луком") ||
+    hay.includes("гречка с луком")
+  );
+}
+
 export function eligibleRecipes(quiz: QuizAnswers, meal?: MealId): Recipe[] {
   const allergens = blockedAllergens(quiz);
   const needles = expandNeedles([...quiz.exclusions, quiz.allergyCustom]);
@@ -105,6 +118,7 @@ export function eligibleRecipes(quiz: QuizAnswers, meal?: MealId): Recipe[] {
     if (products.some((product) => product.allergens.some((item) => allergens.has(item)))) return false;
     if (recipeBlockedByExclusions(recipe, products, needles)) return false;
     if ((quiz.dislikedRecipeIds ?? []).includes(recipe.id)) return false;
+    if (isAwkwardDish(recipe.name)) return false;
     return true;
   });
   const withoutDislikedGroups = base.filter(

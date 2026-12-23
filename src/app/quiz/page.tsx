@@ -4,6 +4,7 @@ import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { StorePicker } from "@/components/StorePicker";
 import { saveClientQuiz } from "@/lib/client-store";
+import { peoplePhrase } from "@/lib/format";
 import { DEMO_QUIZ } from "@/lib/demo";
 import { isMenuMode, MENU_MODES, quizForMode } from "@/lib/modes";
 import { emptyQuiz } from "@/lib/quiz";
@@ -166,7 +167,7 @@ function QuizInner() {
                 Добавить детей
               </button>
             )}
-            <p className="mt-4 text-lg font-extrabold">Всего {quiz.adults + quiz.children} человек</p>
+            <p className="mt-4 text-lg font-extrabold">Всего {peoplePhrase(quiz.adults + quiz.children)}</p>
           </>
         )}
 
@@ -454,7 +455,7 @@ function QuizInner() {
 
       <div className="mt-4 grid gap-2">
         <button type="button" className="btn w-full" onClick={next}>
-          {step === STEPS.length - 1 ? "Собрать меню" : "Дальше"}
+          {step === STEPS.length - 1 ? "Собрать меню под мой бюджет" : "Дальше"}
         </button>
         {step > 0 ? (
           <button type="button" className="btn btn-secondary w-full" onClick={() => setStep(step - 1)}>

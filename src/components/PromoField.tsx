@@ -13,7 +13,6 @@ export function PromoField({
 }) {
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState("");
-  const applied = getPromo(value);
 
   function apply() {
     const code = normalizePromoCode(draft);
@@ -59,11 +58,6 @@ export function PromoField({
           Применить
         </button>
       </div>
-      {applied ? (
-        <p className="promo-badge">
-          Промокод {applied.code} применён · {applied.label}
-        </p>
-      ) : null}
       {error ? <p className="mt-2 text-sm font-bold text-[var(--danger)]">{error}</p> : null}
     </div>
   );
